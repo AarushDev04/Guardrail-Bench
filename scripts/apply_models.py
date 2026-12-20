@@ -53,6 +53,8 @@ def main() -> int:
     import protect
     protect.write()
     print("models applied and protected.json refreshed:\n" + json.dumps(current(), indent=2))
+    print("\nNEXT (required): commit this configuration, otherwise every gate will refuse to run on a dirty tree:\n"
+          "  git add -A && git commit -m 'config: assign agent models'")
     if len(set(chosen.values())) == 1:
         print("WARNING: one model for every tier. Auditor independence is weaker; keep gates strict and review more yourself.")
     return 0

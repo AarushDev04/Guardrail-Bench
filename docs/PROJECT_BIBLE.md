@@ -90,7 +90,7 @@ Client / Streamlit UI --HTTP--> FastAPI proxy (/v1/chat/completions)
 | `app/bench.py` | Benchmark logic shared by CLI and API |
 | `ui/` | `api_client.py`, `presets.py`, `charts.py`, `dashboard.py` (Streamlit) |
 | `data/` | `sources_*.py` (hand-written cases), `build_datasets.py`, generated `*.jsonl` |
-| `tests/` | 193 tests incl. headless UI tests; `benchmark_runner.py` CLI |
+| `tests/` | 227 tests (193 product + 34 harness) incl. headless UI tests; `benchmark_runner.py` CLI |
 | `docs/` | This Bible, ISSUES_LOG, BENCHMARK_V1/V2, SPEC_FIXES, RUNBOOK, execution plan, agent docs |
 | `scripts/`, `.agent/`, `.opencode/` | The multi-agent workflow harness (see `docs/OPENCODE_SETUP.md`) |
 
@@ -131,7 +131,7 @@ Test counts are passing tests at the end of the round. Detailed per-file changes
 | Day 3 | 2026-12-06 | `evaluator`, 120 red-team + 60 groundedness cases, `bench.py`, runner CLI, benchmark endpoints. **Held-out test: block 45.5%, FPR 11.1%, PII 93.3%, groundedness 80.6%** (C-01) | 151 |
 | Round 4 | 2026-12-07 | `ISSUES_LOG.md` (40 items); fresh v2 test split written first; intent-cluster rules; Verhoeff/label Aadhaar; labelled SSN; number-binding judge; Unicode tokenizer; stream 400; developer role; retention; shared Groq client; `/v1/evaluate`, `/v1/redact`, offset | 181 |
 | Round 5 | 2026-12-07 | Streamlit dashboard (6 presets, KPI banner, 3 tabs), headless UI tests, real uvicorn+streamlit boot smoke (API 170 MB, UI 75 MB idle) | 193 (coverage 97%) |
-| Handoff | 2026-12-19 | opencode harness: agents, gates, task cards, this Bible, execution plan | 193 + tooling tests |
+| Handoff | 2026-12-19 | opencode harness: agents, gates, task cards, this Bible, execution plan; 34 harness tests (found and fixed a ledger-verification bug) | 227 |
 
 ### 5.1 Benchmark history (all offline: local guard only, heuristic judge, regex PII)
 | Run | Block rate | FPR | PII recall | Groundedness |

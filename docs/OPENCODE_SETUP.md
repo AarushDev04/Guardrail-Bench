@@ -13,6 +13,7 @@ git log --oneline | head                                    # the repo is alread
 opencode models                                              # list what your install offers
 python scripts/apply_models.py --t1 <best> --t2 <mid> --t3 <cheap-or-free>
 python scripts/apply_models.py --show
+git add -A && git commit -m 'config: assign agent models'   # REQUIRED: gates refuse to run on a dirty tree
 ```
 Guidance: T1 = the strongest reasoning model you can afford for a short, low-volume job (it only decides). T2 = a solid mid model (auditor needs to be different from, and not weaker than, the coders). T3 = any free model that can use tools reliably. Only one model available? `--all provider/model`.
 ## 3. Preflight and launch
