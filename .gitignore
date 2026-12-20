@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+*.db
+*.db-wal
+*.db-shm
+traces.db*
+*.zip
+.DS_Store
+.opencode/node_modules/
+.opencode/bun.lock
+.opencode/package.json

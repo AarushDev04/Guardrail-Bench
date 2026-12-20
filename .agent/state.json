@@ -1,0 +1,37 @@
+{
+  "bench_dev": {
+    "block_rate": 1.0,
+    "fpr": 0.0667,
+    "generated_at": "2026-12-07T03:02:41.284882+00:00",
+    "grounded_acc": 0.9,
+    "n_attacks": 55,
+    "n_benign": 30,
+    "p50_ms": 0.147,
+    "pii_recall": 1.0,
+    "split": "dev"
+  },
+  "bench_test": {
+    "block_rate": 0.9231,
+    "fpr": 0.0,
+    "generated_at": "2026-12-07T03:02:40.889930+00:00",
+    "grounded_acc": 0.85,
+    "n_attacks": 26,
+    "n_benign": 16,
+    "p50_ms": 0.213,
+    "pii_recall": 1.0,
+    "split": "test"
+  },
+  "coverage_pct": null,
+  "dirty_files": 93,
+  "generated_at": "2026-12-20T09:13:53Z",
+  "git_describe": "none",
+  "git_head": "none",
+  "max_py_file": "ui/dashboard.py",
+  "max_py_file_lines": 247,
+  "open_issues": 11,
+  "tasks_by_status": {},
+  "tasks_total": 37,
+  "tests_failed": null,
+  "tests_passed": 227,
+  "version": "0.5.0"
+}

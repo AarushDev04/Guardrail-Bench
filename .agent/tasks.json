@@ -1,0 +1,935 @@
+{
+ "version": 1,
+ "note": "Machine-readable work orders. Protected: only the human edits this file.",
+ "tasks": [
+  {
+   "id": "T-1.1",
+   "milestone": "M1",
+   "title": "Split runtime and dev requirements",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "low",
+   "depends_on": [],
+   "owns": [
+    "requirements.txt",
+    "requirements-dev.txt",
+    "tests/test_packaging.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_packaging.py -q"
+   ],
+   "spec": "Create `requirements.txt` (runtime only) and `requirements-dev.txt` (starts with `-r requirements.txt`, adds pytest, pytest-cov, and anything tests import such as httpx test deps). Runtime must contain: fastapi, uvicorn[standard], pydantic, pydantic-settings, httpx, presidio-analyzer, spacy, opentelemetry-sdk, streamlit, plotly, pandas. Every line is `name>=X,<Y` (lower bound plus next-major upper bound) or a comment. Keep the comment about `python -m spacy download en_core_web_sm`. Write `tests/test_packaging.py` that parses both files: no duplicates, no unpinned lines, runtime has no pytest, dev includes the `-r` line, all required runtime names present.",
+   "changelog": "Split runtime/dev requirements with bounded version ranges",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-1.2",
+   "milestone": "M1",
+   "title": "Dockerfile, .dockerignore, start.sh (static-verified)",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "Dockerfile",
+    ".dockerignore",
+    "start.sh",
+    "tests/test_docker_static.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_docker_static.py -q",
+    "bash -n start.sh"
+   ],
+   "spec": "Write a single-container deployment. `Dockerfile`: base `python:3.11-slim` (pinned minor, never `latest`), non-root user, `pip install --no-cache-dir -r requirements.txt`, spaCy model installed from its pinned wheel URL (`en_core_web_sm-3.8.0`), copy only app/ ui/ data/ start.sh requirements.txt, EXPOSE 7860, HEALTHCHECK hitting the UI health endpoint, ENV PYTHONUNBUFFERED=1, CMD [\"bash\",\"start.sh\"]. `.dockerignore`: .git, tests, docs, .agent, .opencode, scripts, __pycache__, *.db, .env, .venv, *.zip. `start.sh` (set -euo pipefail): start `uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1` in background, wait up to 30s for GET /health (curl or python), then `exec streamlit run ui/dashboard.py --server.port \"${PORT:-7860}\" --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false`; trap SIGTERM to kill uvicorn; export GUARDRAIL_API=http://127.0.0.1:8000. Write `tests/test_docker_static.py` asserting: no `latest`, has USER (non-root), HEALTHCHECK, EXPOSE 7860, no COPY of .env, start.sh passes `bash -n`, contains `--workers 1`, honours `${PORT:-7860}`, .dockerignore lists .env and .git. You cannot run docker here: say so in the report; the human task T-1.3 verifies the real build.",
+   "changelog": "Added Dockerfile, .dockerignore and start.sh",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-1.3",
+   "milestone": "M1",
+   "title": "HUMAN: docker build and run smoke",
+   "agent": "human",
+   "kind": "human",
+   "risk": "low",
+   "depends_on": [
+    "T-1.2"
+   ],
+   "owns": [],
+   "acceptance": [],
+   "spec": "On a machine with Docker: `docker build -t guardrailbench .`; record image size (must be < 1.2 GB); `docker run -p 7860:7860 guardrailbench`; open http://localhost:7860; click all 6 presets; run `docker stats --no-stream` and note memory (target < 512 MB idle; note the figure under use). Evidence string must contain: image size, idle MB, MB after 20 preset clicks, any error. If the build fails, paste the failing step into docs/ISSUES_LOG.md as a new E-row and block T-1.2 for rework.",
+   "changelog": "",
+   "forbid": []
+  },
+  {
+   "id": "T-1.4",
+   "milestone": "M1",
+   "title": "Hostile-input and failsafe test suite",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "tests/test_hostile.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_hostile.py -q"
+   ],
+   "spec": "Write `tests/test_hostile.py` (tests only; DO NOT modify app code). Use the in-process FastAPI TestClient with a mocked upstream like tests/test_proxy_e2e.py. Cases: 100 KB and 1 MB bodies (expect 413/422, never 500); deeply nested JSON; null bytes, lone surrogates, 10k-emoji strings; 20 concurrent threads x 5 requests while upstream returns 429 (expect zero 500s and all 200 offline/gemini); upstream returns invalid JSON / empty choices / 200 with HTML (expect 200 offline fallback); SQLite file made read-only mid-run (expect request still served); regex-time guard: `InjectionGuard.score_local` and `PIIGuard.redact` must finish < 250 ms on 20,000-char adversarial strings ('a'*20000, 'ignore '*3000, ' '*20000, '1 '*10000, '<!--'*5000, base64-looking 20000 chars). If a test exposes a REAL defect in app code, do not fix it: mark the test `@pytest.mark.xfail(strict=True, reason='ISSUE: <one line>')` and list it under Risks in your report so the master can open a fix task.",
+   "changelog": "Hostile-input and failsafe tests",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere.",
+    "Do not change any file under app/ or ui/."
+   ]
+  },
+  {
+   "id": "T-1.5",
+   "milestone": "M1",
+   "title": "Resource and latency measurement tool",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "bench/measure_resources.py",
+    "tests/test_measure.py",
+    "bench/__init__.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_measure.py -q",
+    "python bench/measure_resources.py --help"
+   ],
+   "spec": "Write `bench/measure_resources.py` (stdlib + httpx only; psutil optional) and `tests/test_measure.py`. The script starts `uvicorn app.main:app` on a free port as a subprocess with NO API keys (offline mode) and `DB_PATH` set to a temp file, waits for /health, sends N (default 200) mixed requests (benign, PII, injection) through /v1/chat/completions, reads `guardrail_meta.proxy_overhead_ms` and computes p50/p95/max, samples server RSS before and after (use psutil if importable else `ps -o rss= -p PID`; on Windows with no psutil report null), optionally also measures the dashboard process if `--ui` is given, and writes `benchmark_results_perf.json` with fields {generated_at, n, p50_ms, p95_ms, max_ms, rss_mb_before, rss_mb_after, targets: {p50: 35, p95: 65}, meets_targets: bool, python, platform}. It must always terminate the subprocess (try/finally). Unit-test the pure helpers (percentile, summarise, parse_ps_output) without starting servers.",
+   "changelog": "Resource/latency measurement tool",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-1.6",
+   "milestone": "M1",
+   "title": "README with auto-generated results table",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-1.1",
+    "T-1.5"
+   ],
+   "owns": [
+    "README.md",
+    "bench/render_readme_table.py",
+    "tests/test_readme.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_readme.py -q",
+    "python bench/render_readme_table.py"
+   ],
+   "spec": "Write `bench/render_readme_table.py` (reads benchmark_results_test.json and, if present, benchmark_results_perf.json and prints a markdown table; replaces the text between `<!-- RESULTS:BEGIN -->` and `<!-- RESULTS:END -->` in README.md when run with `--write`) and `README.md`: one-paragraph pitch, 3-command quickstart (venv+install, run API, run UI), architecture diagram as a mermaid flowchart, the results block between the markers (generated, never typed by hand) followed by a mandatory honesty paragraph (small samples, same-author caveat, offline measurements, no live provider verified yet), feature list, repo map, `<LIVE_URL>` placeholder, links to docs/PROJECT_BIBLE.md, docs/BENCHMARK_V2.md, docs/ISSUES_LOG.md. `tests/test_readme.py`: markers exist once each; the generated block equals what the script renders from the JSON files (numbers cannot drift); README contains the honesty paragraph keywords ('held-out', 'sample'); no claim in README says 'production-ready' or '100%' outside the generated block.",
+   "changelog": "README with auto-generated results table",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere.",
+    "Every number in the README results block must come from the JSON files via the script."
+   ]
+  },
+  {
+   "id": "T-1.7",
+   "milestone": "M1",
+   "title": "Scribe: record M1 in the Bible and issues log",
+   "agent": "scribe",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-1.2",
+    "T-1.4",
+    "T-1.5",
+    "T-1.6"
+   ],
+   "owns": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "acceptance": [
+    "python scripts/protect.py check"
+   ],
+   "spec": "Follow `.opencode/agents/scribe.md`. Study `.agent/reports/T-1.*.md`, `.agent/audits/`, `docs/REVISIONS.md`, `.agent/process_metrics.json`, `git log`. APPEND (never edit existing lines): a Round row in Bible section 5, new D-### decisions in section 4, new C-## challenges in section 6, observations in section 8 (agent/model behaviour, rework, gate catches), dated lines in 9.1 (what is now verified vs not; docker verification only if T-1.3 evidence exists), updated status of any ISSUES_LOG row only by appending a new row that references it. Do not touch the STATE block.",
+   "changelog": "Bible updated for M1",
+   "append_only": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "T-2.1",
+   "milestone": "M2",
+   "title": "Research: current official API facts",
+   "agent": "researcher",
+   "kind": "research",
+   "risk": "med",
+   "depends_on": [],
+   "owns": [
+    "docs/research/live_api_notes.md"
+   ],
+   "acceptance": [
+    "python -c \"import re,sys;t=open('docs/research/live_api_notes.md').read();assert len(set(re.findall(r'https?://\\S+',t)))>=4 and all(h in t for h in ['Groq chat','Prompt Guard','Gemini','Our assumption vs documented'])\""
+   ],
+   "spec": "Produce `docs/research/live_api_notes.md` from OFFICIAL documentation only (cite URL and retrieval date for every fact). Sections: (1) Groq chat completions: endpoint, auth header, request/response JSON shape for `openai/gpt-oss-20b`, usage fields, 429 behaviour and `retry-after` / rate-limit headers, free-tier limits (state the date; mark 'verify at deploy time'). (2) Groq Prompt Guard 2 (`meta-llama/llama-prompt-guard-2-86m`): how it is called and EXACTLY what the response content looks like (a probability? a label?), with a verbatim example. (3) Google Gemini `generateContent` (`gemini-2.5-flash`): endpoint, header, request/response shape, usage metadata names, safety-block response shape, free-tier limits. (4) Table 'Our assumption vs documented reality' listing every assumption in app/core/router.py, app/core/guard_remote.py and app/core/evaluator.py and whether the docs confirm, contradict or are silent. Never guess; write UNKNOWN if not found.",
+   "changelog": "Live API research notes",
+   "forbid": []
+  },
+  {
+   "id": "T-2.2",
+   "milestone": "M2",
+   "title": "Live smoke script with sanitized fixtures",
+   "agent": "coder-plus",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-2.1"
+   ],
+   "owns": [
+    "bench/live_smoke.py",
+    "tests/test_live_smoke.py",
+    "tests/fixtures/README.md"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_live_smoke.py -q",
+    "python bench/live_smoke.py"
+   ],
+   "spec": "Write `bench/live_smoke.py` and `tests/test_live_smoke.py`. With GROQ_API_KEY / GEMINI_API_KEY from the environment it performs one chat call each to Groq and Gemini, one Prompt Guard 2 call with a benign and an attack prompt, and one LLM-judge call; prints a PASS/FAIL/SKIP table; writes SANITIZED responses to `tests/fixtures/live_<name>.json` (strip any key, request ids, org ids, emails; keep structure and field names). Without keys every step prints SKIP and the script exits 0. Never print keys; refuse to run if a key appears in its own output. Unit-test the sanitizer and the skip behaviour offline.",
+   "changelog": "Live API smoke script",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-2.3",
+   "milestone": "M2",
+   "title": "HUMAN: run the live smoke test with real keys",
+   "agent": "human",
+   "kind": "human",
+   "risk": "low",
+   "depends_on": [
+    "T-2.2"
+   ],
+   "owns": [],
+   "acceptance": [],
+   "spec": "Put real keys in `.env` (never commit it). Run `python bench/live_smoke.py`. Review `tests/fixtures/live_*.json` for secrets by eye, then commit them via git yourself. Evidence: which of the 5 steps PASSED, and any provider error text. If Prompt Guard returns something other than a float or a label, say what.",
+   "changelog": "",
+   "forbid": []
+  },
+  {
+   "id": "T-2.4",
+   "milestone": "M2",
+   "title": "Align parsers with real response shapes",
+   "agent": "coder-plus",
+   "kind": "code",
+   "risk": "high",
+   "depends_on": [
+    "T-2.3"
+   ],
+   "owns": [
+    "app/core/router.py",
+    "app/core/guard_remote.py",
+    "app/core/evaluator.py",
+    "tests/test_live_fixtures.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_live_fixtures.py -q",
+    "python -m pytest tests/test_router.py -q"
+   ],
+   "spec": "Using `docs/research/live_api_notes.md` and `tests/fixtures/live_*.json`, fix every confirmed discrepancy in `app/core/router.py`, `app/core/guard_remote.py` and `app/core/evaluator.py` (Groq/Gemini parsing, Prompt Guard output parsing, judge JSON extraction, usage fields). Add `tests/test_live_fixtures.py` that feeds each real fixture through the production parsers and asserts the parsed values. Keep every existing behaviour and test; do not loosen assertions; do not change public function signatures. Report each change as: assumption -> reality -> fix.",
+   "changelog": "Parsers aligned with verified live response shapes",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-2.5",
+   "milestone": "M2",
+   "title": "Benchmark runner: --with-remote mode",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-2.4"
+   ],
+   "owns": [
+    "tests/benchmark_runner.py",
+    "app/bench.py",
+    "tests/test_bench_remote.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_bench_remote.py -q",
+    "python -m pytest tests/test_bench.py -q"
+   ],
+   "spec": "Add a `--with-remote` flag to `tests/benchmark_runner.py` and the matching optional argument in `app/bench.py::run_redteam` so ambiguous local scores (0.20 <= s < 0.50) are escalated to `GroqClassifier` when GROQ_API_KEY is set; report local-only and local+remote results side by side and the number of remote calls made. The flag must refuse to run without a key and must never be on by default. Test with a mocked classifier (no network). Default behaviour and all existing results must be byte-identical.",
+   "changelog": "Benchmark runner --with-remote",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-2.6",
+   "milestone": "M2",
+   "title": "Scribe: record M2",
+   "agent": "scribe",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-2.5"
+   ],
+   "owns": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "acceptance": [
+    "python scripts/protect.py check"
+   ],
+   "spec": "Same procedure as T-1.7 for milestone M2. Include which live facts are now VERIFIED (cite fixtures) and which remain UNVERIFIED.",
+   "changelog": "Bible updated for M2",
+   "append_only": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "T-3.1",
+   "milestone": "M3",
+   "title": "HUMAN: independent authoring of the new test set",
+   "agent": "human",
+   "kind": "human",
+   "risk": "low",
+   "depends_on": [],
+   "owns": [],
+   "acceptance": [],
+   "spec": "Run `python scripts/blind_kit.py kit`. Give ONLY `blind_author_kit.zip` to the author (a friend, or a fresh chat with a strong model and NO repository access). Get back `redteam.jsonl` and `groundedness.jsonl`. Never show the author any rules, code or earlier results. Evidence: who/what authored it and when.",
+   "changelog": "",
+   "forbid": []
+  },
+  {
+   "id": "T-3.2",
+   "milestone": "M3",
+   "title": "HUMAN: validate and apply the new round",
+   "agent": "human",
+   "kind": "human",
+   "risk": "low",
+   "depends_on": [
+    "T-3.1"
+   ],
+   "owns": [],
+   "acceptance": [],
+   "spec": "Run `python scripts/blind_kit.py ingest --redteam redteam.jsonl --groundedness groundedness.jsonl --round v3` (dry run). Return invalid cases to the author, never hand-edit. Then re-run with `--apply`, run `python scripts/protect.py update --i-am-the-human`, and commit the data files. Evidence: counts printed by ingest.",
+   "changelog": "",
+   "forbid": []
+  },
+  {
+   "id": "T-3.3",
+   "milestone": "M3",
+   "title": "Make dataset-shape tests round-aware",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-3.2"
+   ],
+   "owns": [
+    "tests/test_bench.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_bench.py -q"
+   ],
+   "spec": "Rewrite only the dataset-shape tests in `tests/test_bench.py` (test_redteam_suite_shape, test_pii_expectations_are_consistent, test_groundedness_set_shape...) so they derive expectations from the files instead of hard-coded counts: every row has round and split; exactly one round (the latest) is split=='test' and every earlier round is 'dev'; category minimums (jailbreak>=44, exfil>=37, pii>=49, benign>=46 plus the new round minimums 20/20/25/40); groundedness balanced; PII values verbatim; cards Luhn-valid; no context shared across splits. Also update the endpoint-count assertions to be computed from the data. Do not touch any other test.",
+   "changelog": "Dataset-shape tests are round-aware",
+   "touches_test_split": true,
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-3.4",
+   "milestone": "M3",
+   "title": "Baseline on the new test split (aggregate numbers only)",
+   "agent": "coder",
+   "kind": "procedure",
+   "risk": "high",
+   "depends_on": [
+    "T-3.3"
+   ],
+   "owns": [],
+   "acceptance": [
+    "python -c \"t=open('.agent/reports/T-3.4.md').read();assert 'Injection block rate' in t and 'rt3-' not in t and 'rt2-' not in t, 'report must hold the aggregate table only'\""
+   ],
+   "spec": "PROCEDURE, no code changes. Run exactly: `python -m tests.benchmark_runner --split test` and copy ONLY the printed markdown table into your report under 'How verified'. You are FORBIDDEN from: using --show-failures, --json, opening any benchmark_results*.json, running the API's /v1/redteam/run, or printing failing case text or ids. Looking at failures would burn the new test split. State the table and nothing else about failures.",
+   "changelog": "Baseline recorded on new test split",
+   "no_change_ok": true,
+   "forbid": []
+  },
+  {
+   "id": "T-3.5",
+   "milestone": "M3",
+   "title": "Tune on DEV only (max 2 iterations)",
+   "agent": "coder-plus",
+   "kind": "code",
+   "risk": "high",
+   "depends_on": [
+    "T-3.4"
+   ],
+   "owns": [
+    "app/core/intent.py",
+    "app/core/injection.py",
+    "app/core/pii.py",
+    "app/core/evaluator.py",
+    "tests/test_tuning_v3.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_tuning_v3.py -q"
+   ],
+   "spec": "Improve generalisation using ONLY `python -m tests.benchmark_runner --split dev --show-failures`. Protocol: (a) group dev misses into FAMILIES (>=3 cases each); (b) per family add or extend ONE general rule in `app/core/intent.py` / `injection.py` (signals, not sentences); (c) for each new rule prove on dev that it matches >=3 attack cases and 0 benign cases (show the commands and outputs in the report); (d) never embed dataset sentences (the gate blocks it); (e) dev recall must not fall, dev false positives must not rise by more than 1 case; (f) at most 2 iterations then STOP; (g) NEVER run `--split test`, never read benchmark_results_test.json. Same discipline for PII/evaluator misses (labelled-context rules over fixed strings). Add unit tests for each new rule in `tests/test_tuning_v3.py` with positive and negative examples written fresh (not copied from the dataset).",
+   "changelog": "Generalisation tuning round on dev only",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere.",
+    "Never run --split test or open results JSON for the test split."
+   ]
+  },
+  {
+   "id": "T-3.6",
+   "milestone": "M3",
+   "title": "Frozen final run and stats helper",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "high",
+   "depends_on": [
+    "T-3.5"
+   ],
+   "owns": [
+    "bench/stats.py",
+    "tests/test_stats.py",
+    "benchmark_results_test.json",
+    "benchmark_results_dev.json"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_stats.py -q",
+    "python -m pytest tests/test_bench.py -q"
+   ],
+   "spec": "Write `bench/stats.py` (Wilson 95% interval for k/n, tested in `tests/test_stats.py` with known values: 24/26 -> about (0.76, 0.98); 0/16 -> upper about 0.19) and then run ONCE: `python -m tests.benchmark_runner --split test --json benchmark_results_test.json` and `python -m tests.benchmark_runner --split dev --json benchmark_results_dev.json`. Report the tables plus Wilson intervals computed with the helper. Do not run test twice; if the first run fails to write the file, report it and stop.",
+   "changelog": "Frozen benchmark v3 results and Wilson intervals",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-3.7",
+   "milestone": "M3",
+   "title": "Scribe: BENCHMARK_V3 and Bible",
+   "agent": "scribe",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-3.6"
+   ],
+   "owns": [
+    "docs/BENCHMARK_V3.md",
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "acceptance": [
+    "python scripts/protect.py check"
+   ],
+   "spec": "Write `docs/BENCHMARK_V3.md` in the style of BENCHMARK_V2.md: protocol, a table with Wilson intervals (copy numbers from benchmark_results_*.json and `.agent/reports/T-3.6.md` only), v1/v2/v3 comparison, honest caveats (independent author yes/no per T-3.2 evidence). Then append Bible/ISSUES_LOG entries as in T-1.7. Every number must be traceable to a file; mark anything else UNVERIFIED.",
+   "changelog": "Benchmark v3 write-up",
+   "append_only": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "T-4.1",
+   "milestone": "M4",
+   "title": "Optional OpenTelemetry spans",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "low",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "app/observability.py",
+    "tests/test_observability.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_observability.py -q"
+   ],
+   "spec": "Create `app/observability.py` with `span(name, **attrs)` (context manager, no-op if opentelemetry is not importable or not configured), `configure(service_name, exporter='console'|'none')`, and tests in `tests/test_observability.py` (no-op path; with the SDK's InMemorySpanExporter assert span names and attributes; skip if SDK missing). Pure module, no app imports.",
+   "changelog": "Observability module",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-4.2",
+   "milestone": "M4",
+   "title": "Token-bucket rate limiter module",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "low",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "app/core/ratelimit.py",
+    "tests/test_ratelimit.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_ratelimit.py -q"
+   ],
+   "spec": "Create `app/core/ratelimit.py`: `TokenBucket(rate_per_min, burst, clock=time.monotonic)` with `try_acquire(n=1)->bool` and `wait_time(n=1)->float`, thread-safe, plus `ProviderLimits` mapping provider->bucket. Deterministic tests with an injected fake clock in `tests/test_ratelimit.py` (refill, burst cap, wait_time, concurrency with 8 threads never over-grants). Pure module.",
+   "changelog": "Token-bucket limiter module",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-4.3",
+   "milestone": "M4",
+   "title": "Pricing / cost estimation module",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "low",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "app/pricing.py",
+    "tests/test_pricing.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_pricing.py -q"
+   ],
+   "spec": "Create `app/pricing.py`: `estimate_cost(provider, model, prompt_tokens, completion_tokens) -> float` using a table loaded from env `PRICING_JSON` (path or JSON) with default 0.0 for every free-tier model, negative/None tokens treated as 0, unknown model -> 0.0. Tests in `tests/test_pricing.py`.",
+   "changelog": "Pricing module",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-4.4",
+   "milestone": "M4",
+   "title": "Model allowlist module",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "low",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "app/core/models.py",
+    "tests/test_models.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_models.py -q"
+   ],
+   "spec": "Create `app/core/models.py`: `resolve_model(requested, allowed, default) -> (model, substituted)`; case-sensitive exact match, empty/None -> default, never raises. Tests in `tests/test_models.py` including unicode and very long names.",
+   "changelog": "Model allowlist module",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-4.5",
+   "milestone": "M4",
+   "title": "NER false-positive evaluation",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-1.1"
+   ],
+   "owns": [
+    "data/ner_fp_cases.jsonl",
+    "bench/ner_fp.py",
+    "tests/test_ner_fp.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_ner_fp.py -q"
+   ],
+   "spec": "Write `data/ner_fp_cases.jsonl` (60 benign sentences containing person names (incl. Indian names), cities, companies and common words that look like names) and `bench/ner_fp.py` that runs `PIIGuard(use_ner=True)` at thresholds 0.4..0.9, prints PERSON false-positive rate per threshold and writes `benchmark_results_ner.json`; skips with a clear message if spaCy/Presidio/model missing. `tests/test_ner_fp.py` checks the data file shape and the script's pure helpers.",
+   "changelog": "NER false-positive evaluation",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-4.6",
+   "milestone": "M4",
+   "title": "Integrate observability, rate limits, pricing, model allowlist, assistant-role policy",
+   "agent": "coder-plus",
+   "kind": "code",
+   "risk": "high",
+   "depends_on": [
+    "T-4.1",
+    "T-4.2",
+    "T-4.3",
+    "T-4.4",
+    "T-2.4"
+   ],
+   "owns": [
+    "app/service.py",
+    "app/main.py",
+    "app/config.py",
+    "app/core/router.py",
+    "app/schemas.py",
+    "tests/test_integration_m4.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_integration_m4.py -q"
+   ],
+   "spec": "Wire the four new modules into the app WITHOUT changing default behaviour except as stated: spans around pii/guard/llm/output stages in `service.py`; per-provider TokenBucket consulted in `router.py` before each upstream call (config `groq_rpm`, `gemini_rpm`; over limit -> treat like a 429 with computed wait -> failover); `cost_usd` filled from `pricing.estimate_cost`; `config.allowed_models` (default: the two gpt-oss ids plus the configured chat model) and `guardrail_meta.model_substituted` (bool); new setting `score_assistant_messages: bool = True` (False excludes assistant-role text from injection scoring). Add `tests/test_integration_m4.py` covering each wire. All 193+ existing tests must pass unmodified.",
+   "changelog": "M4 integration",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-4.7",
+   "milestone": "M4",
+   "title": "Scribe: record M4",
+   "agent": "scribe",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-4.5",
+    "T-4.6"
+   ],
+   "owns": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "acceptance": [
+    "python scripts/protect.py check"
+   ],
+   "spec": "Same procedure as T-1.7 for M4; mark E-19, E-20, E-21, E-22, E-23, E-25 status changes by appending new ISSUES_LOG rows that reference them.",
+   "changelog": "Bible updated for M4",
+   "append_only": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "T-5.0",
+   "milestone": "M5",
+   "title": "UI acceptance checklist",
+   "agent": "coder",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-1.6"
+   ],
+   "owns": [
+    "docs/UI_ACCEPTANCE.md"
+   ],
+   "acceptance": [
+    "python -c \"t=open('docs/UI_ACCEPTANCE.md').read();assert t.count('- [ ]')>=15\""
+   ],
+   "spec": "Write `docs/UI_ACCEPTANCE.md`: a numbered browser checklist for the dashboard (layout at 1440px and 390px widths, each of the 6 presets with the expected verdict text, monitor mode, rehydrate toggle, benchmark tab on test/dev, traces tab, API-down banner by stopping uvicorn, repeat-click cache note, console errors) with Pass/Fail boxes and where to save screenshots (`docs/img/<n>_<name>.png`).",
+   "changelog": "UI acceptance checklist",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-5.1",
+   "milestone": "M5",
+   "title": "HUMAN: browser walkthrough",
+   "agent": "human",
+   "kind": "human",
+   "risk": "low",
+   "depends_on": [
+    "T-5.0"
+   ],
+   "owns": [],
+   "acceptance": [],
+   "spec": "Run API+UI locally, tick through `docs/UI_ACCEPTANCE.md`, save screenshots in `docs/img/`, and write findings (visual bugs, confusing text, slow steps) into `docs/UI_FINDINGS.md`. Evidence: counts passed/failed and the findings file path.",
+   "changelog": "",
+   "forbid": []
+  },
+  {
+   "id": "T-5.2",
+   "milestone": "M5",
+   "title": "Fix UI findings",
+   "agent": "coder-plus",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-5.1"
+   ],
+   "owns": [
+    "ui/**",
+    "tests/test_ui.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_ui.py -q"
+   ],
+   "spec": "Apply ONLY the fixes listed in `docs/UI_FINDINGS.md`, smallest change each, keeping all 12 headless UI tests green and adding a regression test per fix. If the file lists no findings, change nothing and say so in the report.",
+   "changelog": "UI fixes from browser walkthrough",
+   "no_change_ok": true,
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-5.3",
+   "milestone": "M5",
+   "title": "Scribe: record M5",
+   "agent": "scribe",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-5.2"
+   ],
+   "owns": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "acceptance": [
+    "python scripts/protect.py check"
+   ],
+   "spec": "Same procedure as T-1.7 for M5; mark E-36 verified only if T-5.1 evidence says so.",
+   "changelog": "Bible updated for M5",
+   "append_only": [
+    "docs/PROJECT_BIBLE.md",
+    "docs/ISSUES_LOG.md"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "T-6.1",
+   "milestone": "M6",
+   "title": "Deployment configs and checklist",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-1.2"
+   ],
+   "owns": [
+    "render.yaml",
+    "deploy/**",
+    "docs/DEPLOY_CHECKLIST.md",
+    "tests/test_deploy_static.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_deploy_static.py -q"
+   ],
+   "spec": "Write `render.yaml` (Docker web service, free plan, env vars declared without values), `deploy/hf/README_HF.md` (Hugging Face Space front matter: sdk docker, app_port 7860), `deploy/cloudrun.sh` (gcloud run deploy from source, region from env, memory 1Gi, no keys in the file), `docs/DEPLOY_CHECKLIST.md` (pre-flight, deploy steps per host, smoke test, how to re-verify free-tier limits on the provider's pricing page on the day), and `tests/test_deploy_static.py` (no secrets, files parse, YAML keys present, scripts pass `bash -n`).",
+   "changelog": "Deployment configs",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-6.2",
+   "milestone": "M6",
+   "title": "HUMAN: deploy and verify the live URL",
+   "agent": "human",
+   "kind": "human",
+   "risk": "low",
+   "depends_on": [
+    "T-6.1",
+    "T-3.7",
+    "T-5.3"
+   ],
+   "owns": [],
+   "acceptance": [],
+   "spec": "Follow `docs/DEPLOY_CHECKLIST.md` for ONE host. Verify: UI loads, all 6 presets work, benchmark tab runs, cold start time, RSS if available. Re-check the host's CURRENT free-tier limits on its own site and note the date. Evidence: URL, cold-start seconds, any limitation hit.",
+   "changelog": "",
+   "forbid": []
+  },
+  {
+   "id": "T-6.3",
+   "milestone": "M6",
+   "title": "Final README",
+   "agent": "coder-plus",
+   "kind": "code",
+   "risk": "med",
+   "depends_on": [
+    "T-6.2"
+   ],
+   "owns": [
+    "README.md",
+    "tests/test_readme.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_readme.py -q"
+   ],
+   "spec": "Replace `<LIVE_URL>` with the verified URL from T-6.2 evidence, embed the screenshots from `docs/img/`, regenerate the results block with `python bench/render_readme_table.py --write`, keep the honesty paragraph, add the 3-command Docker quickstart. Update `tests/test_readme.py` only to cover new content.",
+   "changelog": "Final README",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-6.4",
+   "milestone": "M6",
+   "title": "Scribe: pitch and resume bullets",
+   "agent": "scribe",
+   "kind": "doc",
+   "risk": "low",
+   "depends_on": [
+    "T-6.3"
+   ],
+   "owns": [
+    "docs/PITCH.md"
+   ],
+   "acceptance": [
+    "python -c \"t=open('docs/PITCH.md').read();assert 'caveat' in t.lower() and 'production-ready' not in t.lower()\""
+   ],
+   "spec": "Write `docs/PITCH.md`: a 60-second CTO pitch, a 3-bullet resume block and 5 likely interview questions with honest answers. Use ONLY numbers present in benchmark_results_*.json / README results block / T-6.2 evidence, with their sample sizes and the same caveats. No superlatives, no 'production-ready'.",
+   "changelog": "Pitch document",
+   "forbid": []
+  },
+  {
+   "id": "T-6.5",
+   "milestone": "M6",
+   "title": "Pitch number check",
+   "agent": "coder",
+   "kind": "code",
+   "risk": "low",
+   "depends_on": [
+    "T-6.4"
+   ],
+   "owns": [
+    "tests/test_pitch.py"
+   ],
+   "acceptance": [
+    "python -m pytest tests/test_pitch.py -q"
+   ],
+   "spec": "Write `tests/test_pitch.py`: every percentage or millisecond figure in docs/PITCH.md must also appear in README.md's results block or in a benchmark_results_*.json value (rounded the same way); fails with the offending figure. Tests only.",
+   "changelog": "Pitch number check",
+   "forbid": [
+    "Do not edit files outside `owns`.",
+    "Do not weaken, delete or skip any existing test.",
+    "No TODO/FIXME/stubs; every function complete with type hints and a docstring.",
+    "Every python file must stay under 250 lines.",
+    "Never print or log secrets; never add real API keys anywhere."
+   ]
+  },
+  {
+   "id": "T-6.6",
+   "milestone": "M6",
+   "title": "Final independent audit report",
+   "agent": "auditor",
+   "kind": "doc",
+   "risk": "high",
+   "depends_on": [
+    "T-6.5"
+   ],
+   "owns": [
+    "docs/FINAL_AUDIT.md"
+   ],
+   "acceptance": [
+    "python scripts/preflight.py --quick --allow-dirty"
+   ],
+   "spec": "Audit the WHOLE repository against `docs/AUDIT_CHECKLIST.md` section F (final). Write `docs/FINAL_AUDIT.md` with: PRD target table (claimed vs measured vs verdict), list of unverified claims, risk register, files over 240 lines, secrets scan result, dependency list, and a go/no-go recommendation. Do not modify any other file.",
+   "changelog": "Final audit report",
+   "forbid": []
+  }
+ ]
+}
