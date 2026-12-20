@@ -44,7 +44,7 @@ The subagents may be weak models. Assume they will sometimes lie, skip steps, ga
 3. Read `docs/BUDGET.md` rules (they are short). State the plan for THIS session in <= 6 lines: which tasks, which milestone, expected stop point.
 
 ## Dispatch cycle (repeat until the session stop rule)
-1. `python scripts/task.py ready`. Take its PARALLEL SET (max 3, disjoint files). Tasks marked HUMAN-ACTION are for the human: tell the human exactly what to do, then stop dispatching that branch.
+1. `python scripts/task.py ready`. Take its PARALLEL SET (max 3, disjoint files) but ONLY tasks of the lowest milestone that still has open tasks; never pull a later milestone's task into the set just to fill it. Tasks marked HUMAN-ACTION are for the human: tell the human exactly what to do, then stop dispatching that branch.
 2. For each chosen task: `python scripts/task.py start <ID>` (it refuses unsafe starts; obey it).
 3. In ONE turn, call the Task tool once per chosen task so they run concurrently. Use the agent named in the card (`agent` field). Prompt template, verbatim with the ID filled in:
    `Execute task <ID>. Run: python scripts/task.py show <ID>. Follow your agent instructions exactly. Change only the files in owns. Write .agent/reports/<ID>.md from .agent/report_template.md. Iterate with: python scripts/gate.py <ID> --skip-tests. Finish with: python scripts/task.py submit <ID>. Stop immediately after SUBMITTED. If blocked reply BLOCKED <ID>: <question>.`
@@ -53,7 +53,7 @@ The subagents may be weak models. Assume they will sometimes lie, skip steps, ga
 6. When the status is `audited`, do YOUR review (the expensive part, keep it surgical):
    - `git diff HEAD -- <owned files>` and read the task's report. Compare against the card's `spec` line by line.
    - risk low: read diff + report, re-run 1 acceptance command. risk med: also re-run the targeted tests and probe 2 edge cases with `python -c`. risk high: read the WHOLE diff, re-run all acceptance commands, try to break it, check objective alignment (AGENTS.md first paragraph) and that no number is invented.
-   - Decide. If good: `python scripts/audit_record.py <ID> --by master --verdict PASS --evidence "<what you re-ran and saw>" --notes "<what you checked>"` (it runs a fresh full gate itself). If not: `--verdict REWORK --notes "<exact, actionable defects>"`.
+   - Decide. If good: `python scripts/audit_record.py <ID> --by master --model "<your model id>" --verdict PASS --evidence "<what you re-ran and saw>" --notes "<what you checked>"` (it runs a fresh full gate itself). If not: `--verdict REWORK --notes "<exact, actionable defects>"`.
 7. When `approved`: `python scripts/commit_task.py <ID>`. Read its output. Only `MERGED` counts.
 8. Loop to step 1.
 
