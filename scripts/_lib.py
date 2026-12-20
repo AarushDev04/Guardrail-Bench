@@ -80,6 +80,7 @@ def run(cmd: "str | list[str]", timeout: int = 300) -> tuple[int, str]:
 
 def changed_files() -> list[str]:
     """Paths modified/added/deleted/untracked relative to HEAD (ignores .gitignore'd files)."""
+    git("update-index", "-q", "--really-refresh", check=False)  # never trust the stat cache (same-size rewrites)
     toks = git("status", "--porcelain=v1", "-z", "-uall").split("\0")
     files, i = [], 0
     while i < len(toks):

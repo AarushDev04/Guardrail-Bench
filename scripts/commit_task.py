@@ -54,6 +54,10 @@ def main() -> int:
     files = owned_changed(t)
     git("add", "-A", "--", *files)
     git(*IDENT, "commit", "-m", f"[{tid}] {t['title']}\n\nTask-Id: {tid}\nGate: pass ({res['tests_passed']} tests)\n{audit_summary(tid, s.get('rework', 0))}")
+    from _lib import changed_files as _changed
+    left = [f for f in files if f in _changed()]
+    if left:
+        print(f"POST-COMMIT VERIFICATION FAILED: files still dirty after commit: {left}. Stop and tell the human."); return 1
     head = git("rev-parse", "--short", "HEAD").strip()
     numstat = [ln.split("\t") for ln in git("show", "--numstat", "--format=", "HEAD").splitlines() if ln]
     rev_file = REPO / "docs" / "REVISIONS.md"
