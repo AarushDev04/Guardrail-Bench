@@ -28,7 +28,7 @@
     "scripts/preflight.py": "71c20f7e52defec43442bec54ee744ecbc8882299504c4e4b1df39d6a4b54c4b",
     "scripts/protect.py": "c75a653094c6f8438d409b15d1a912548cda2b78c7254b5c7fa3105a3da1edfc",
     "scripts/snapshot_state.py": "d084541c6490ae3d305b93fcb1b022a27597e48fffeb578330f255a49e3e7182",
-    "scripts/task.py": "db2a8c0408c95650731513d1e04142c002ef5c153dd8c797fa160f66577a4716"
+    "scripts/task.py": "371b58a3661c24bd401e2a24acf07e293e5c5db9d7c81d8fb7702d694cd5432f"
   },
   "test_split": "85ae8b739dbfd9a873379e23acafe994f1113181eb5315ea0b773a917ec2fed0"
 }

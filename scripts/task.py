@@ -86,6 +86,7 @@ def cmd_start(tasks: dict[str, Any], st: dict[str, Any], tid: str) -> int:
         print("cannot start: file ownership overlaps an in-flight task"); return 1
     if sum(1 for v in st["tasks"].values() if v.get("status") == "in_progress") >= MAX_PARALLEL and s["status"] == "todo":
         print(f"cannot start: {MAX_PARALLEL} tasks already in progress"); return 1
+    (REPO / ".agent" / "reports").mkdir(parents=True, exist_ok=True)
     s.update(status="in_progress", base=git("rev-parse", "HEAD").strip(), started=now())
     save_status(st, "start", tid)
     print(f"STARTED {tid}. Own ONLY: {t.get('owns')}. Write your report to .agent/reports/{tid}.md")
