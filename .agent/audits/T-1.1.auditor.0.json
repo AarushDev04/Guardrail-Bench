@@ -1,0 +1,19 @@
+{
+  "task": "T-1.1",
+  "by": "auditor",
+  "verdict": "PASS",
+  "notes": "Ran gate.py T-1.1 --skip-tests (PASS), acceptance pytest tests/test_packaging.py -q (10 passed), full suite (237 passed, 1 warning), and py_compile (exit 0). Read full diff: only requirements.txt, requirements-dev.txt and new tests/test_packaging.py changed; runtime has all 11 required bounded pins incl. pandas and no pytest, dev starts with -r requirements.txt and adds bounded pytest/pytest-cov, spaCy model comment retained, no old tests touched. Tests would fail on malformed/unbounded/duplicate pins, missing runtime names, pytest leaking into runtime, or dev dropping/duplicating the runtime include, with expected values independent of the code. Adversarial malformed lines (no pin, one-sided bounds, exact pin, trailing comment, internal whitespace) all raised ValueError under pytest; python -c is denied by this agent's bash policy, so empty/unicode/huge probes were verified by reading the anchored regex (empty accepted, non-ASCII name rejected, no catastrophic backtracking).",
+  "model": "deepseek-v4.1-flash-free",
+  "ts": "2026-12-23T18:14:12Z",
+  "content_hash": "f6c21bc5cdeb1902895202f826ce829cdbab7c25d8dc7ec2c930f249fe395b9a",
+  "checks": {
+    "scope": true,
+    "spec_match": true,
+    "tests_meaningful": true,
+    "no_regression": true,
+    "security": true,
+    "report_accurate": true,
+    "objective_alignment": true,
+    "no_overfit": true
+  }
+}

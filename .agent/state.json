@@ -22,16 +22,18 @@
     "split": "test"
   },
   "coverage_pct": null,
-  "dirty_files": 0,
-  "generated_at": "2026-12-20T15:52:04Z",
-  "git_describe": "v0.5.0-7-gf019829",
-  "git_head": "f019829",
+  "dirty_files": 7,
+  "generated_at": "2026-12-23T18:18:11Z",
+  "git_describe": "v0.5.0-11-geeb5a81",
+  "git_head": "eeb5a81",
   "max_py_file": "ui/dashboard.py",
   "max_py_file_lines": 247,
   "open_issues": 11,
-  "tasks_by_status": {},
+  "tasks_by_status": {
+    "merged": 1
+  },
   "tasks_total": 37,
   "tests_failed": null,
-  "tests_passed": 227,
+  "tests_passed": 237,
   "version": "0.5.0"
 }

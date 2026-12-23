@@ -16,3 +16,9 @@ Two kinds of entries:
 - Streamlit dashboard, presets, charts, API client, headless UI tests, boot smoke of real processes.
 ### HIST-6 | 2026-12-19 | Handoff | baseline
 - Harness added (agents, gates, task cards, Bible, plan). First commit of the repository: `r0 baseline`, tag `v0.5.0`.
+
+### REV-001 | 2026-12-23T18:18:11Z | T-1.1 | Split runtime and dev requirements
+- Commit: `eeb5a81`
+- Files: `.agent/gates/T-1.1.json` (+60/-0), `.agent/ledger.jsonl` (+1/-0), `.agent/reports/T-1.1.md` (+22/-0), `.agent/status.json` (+12/-0), `requirements-dev.txt` (+5/-0), `requirements.txt` (+2/-3), `tests/test_packaging.py` (+119/-0)
+- Gate: PASS (237 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 0
+- Summary: - `requirements.txt` now contains only runtime pins, adds `pandas>=2.2,<3`, and removes `pytest`/`pytest-cov`; every non-comment line is a bounded `name>=X,<Y` pin and the spaCy model comment is kept. - `requirements-dev.txt` starts with `-r requirements.txt` and adds `pytest>=8,<9` and `pytest-cov>=5,<6`; comments note that test imports such as `httpx` (TestClient) and `streamlit.testing` come fr

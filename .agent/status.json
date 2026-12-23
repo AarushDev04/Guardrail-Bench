@@ -2,11 +2,19 @@
   "milestones": {},
   "tasks": {
     "T-1.1": {
+      "approved_hash": "f6c21bc5cdeb1902895202f826ce829cdbab7c25d8dc7ec2c930f249fe395b9a",
+      "audited_hash": "f6c21bc5cdeb1902895202f826ce829cdbab7c25d8dc7ec2c930f249fe395b9a",
       "base": "2be3a39ecc79ab8e5071ad1c302d62110526216f",
+      "commit": "eeb5a81",
+      "feedback": "",
       "gate_failures": 0,
+      "merged": "2026-12-23T18:18:11Z",
+      "revision": "REV-001",
       "rework": 0,
       "started": "2026-12-23T18:06:04Z",
-      "status": "in_progress"
+      "status": "merged",
+      "submitted": "2026-12-23T18:11:26Z",
+      "submitted_hash": "f6c21bc5cdeb1902895202f826ce829cdbab7c25d8dc7ec2c930f249fe395b9a"
     }
   }
 }

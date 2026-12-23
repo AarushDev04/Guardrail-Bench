@@ -1,0 +1,10 @@
+{
+  "task": "T-1.1",
+  "by": "master",
+  "verdict": "PASS",
+  "notes": "read full diff and report; runtime pins bounded next-major, pytest removed, pandas added, dev starts with -r, parser tests cover malformed lines; acceptance matches card",
+  "model": "opencode/big-pickle",
+  "ts": "2026-12-23T18:15:01Z",
+  "content_hash": "f6c21bc5cdeb1902895202f826ce829cdbab7c25d8dc7ec2c930f249fe395b9a",
+  "evidence": "ran python -m pytest tests/test_packaging.py -q -> 10 passed in 0.05s; git diff HEAD shows requirements.txt, requirements-dev.txt, tests/test_packaging.py only"
+}
