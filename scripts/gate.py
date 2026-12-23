@@ -87,7 +87,7 @@ def run_gate(task_id: str, run_tests: bool = True) -> dict[str, Any]:
     ok, d = verify_ledger()
     add("ledger_integrity", ok, d)
     in_flight = [tid for tid, s in st["tasks"].items() if s.get("status") in IN_FLIGHT]
-    others = [p for tid in in_flight if tid != task_id for p in tasks[tid].get("owns", [])]
+    others = [p for tid in in_flight if tid != task_id for p in (list(tasks[tid].get("owns", [])) + [report_path(tasks[tid])])]
     mine = list(task.get("owns", [])) + [report_path(task)]
     stray = [f for f in changed_files() if not match_any(f, mine + others + SCRIPT_MANAGED)]
     add("scope", not stray, f"files changed outside any in-flight task's ownership: {stray}" if stray else "all changes within ownership")

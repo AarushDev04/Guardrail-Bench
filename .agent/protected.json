@@ -24,7 +24,7 @@
     "scripts/audit_record.py": "9054d9fcc358d604a685210bdd55d6b9f7515174c23fcfd6bee2b1a5f67170c8",
     "scripts/blind_kit.py": "f8ed7de26be0cd6dbf846ec0b0db01c6d634ef608ed1018d50d1d7821c994ddf",
     "scripts/commit_task.py": "f57c1c01fb3c4cf67fff4531fe09d802980de78e0da2c2b9c00c4358d1b7fe1b",
-    "scripts/gate.py": "bc09dee07422939ebbeeffc53ab852343590c10904616d4adee3f2200057e96f",
+    "scripts/gate.py": "cfcccfce4096db13ce9c448c660e67f1a964f472f3a211f6e5d5585db6f11eef",
     "scripts/milestone.py": "4f46e1d4c1d2fbb76f72583a27bfd6cc69f50b08d93140286ddc3784cdb9d55b",
     "scripts/preflight.py": "71c20f7e52defec43442bec54ee744ecbc8882299504c4e4b1df39d6a4b54c4b",
     "scripts/protect.py": "c75a653094c6f8438d409b15d1a912548cda2b78c7254b5c7fa3105a3da1edfc",
