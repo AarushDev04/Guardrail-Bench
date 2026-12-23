@@ -1,0 +1,5 @@
+-r requirements.txt
+# Test tooling only. Test imports such as httpx (for FastAPI TestClient) and
+# streamlit.testing come from the runtime requirements above.
+pytest>=8,<9
+pytest-cov>=5,<6
