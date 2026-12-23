@@ -1,7 +1,7 @@
 ---
 description: Stronger implementer for risk=high tasks (parsers, security rules, benchmark tuning, integration) or tasks escalated from coder.
 mode: subagent
-model: REPLACE_ME/model-id
+model: opencode/deepseek-v4.1-flash-free
 temperature: 0.1
 steps: 50
 permission:

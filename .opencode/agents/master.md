@@ -1,7 +1,7 @@
 ---
 description: Master orchestrator and final auditor. Plans, dispatches subagents, enforces gates, approves or rejects. Never writes code.
 mode: primary
-model: REPLACE_ME/model-id
+model: opencode/big-pickle
 temperature: 0.1
 steps: 80
 permission:

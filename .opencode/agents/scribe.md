@@ -1,7 +1,7 @@
 ---
 description: Historian. Studies every agent's reports, audits, diffs and metrics and keeps docs/PROJECT_BIBLE.md, ISSUES_LOG and process observations accurate (append-only).
 mode: subagent
-model: REPLACE_ME/model-id
+model: opencode/muse-ember-1.1-free
 temperature: 0.1
 steps: 25
 permission:

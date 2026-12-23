@@ -1,7 +1,7 @@
 ---
 description: Independent adversarial reviewer. Reads diffs, re-runs checks, tries to break the work, records a PASS/REWORK verdict through audit_record.py. Cannot edit files.
 mode: subagent
-model: REPLACE_ME/model-id
+model: opencode/deepseek-v4.1-flash-free
 temperature: 0.1
 steps: 30
 permission:

@@ -1,7 +1,7 @@
 ---
 description: Small-model implementer for ONE task card at a time. Edits only files it owns. Submits through the gate.
 mode: subagent
-model: REPLACE_ME/model-id
+model: opencode/deepseek-v4.1-flash-free
 temperature: 0.1
 steps: 40
 permission:

@@ -1,7 +1,7 @@
 ---
 description: Fact finder with web access. Produces cited, dated research notes from official documentation only. Never guesses.
 mode: subagent
-model: REPLACE_ME/model-id
+model: opencode/deepseek-v4.1-flash-free
 temperature: 0.1
 steps: 25
 permission:

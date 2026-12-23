@@ -1,0 +1,15 @@
+{
+    "tiers":  {
+                  "t1":  "opencode/big-pickle",
+                  "t2":  "opencode/deepseek-v4.1-flash-free",
+                  "t3":  "opencode/deepseek-v4.1-flash-free"
+              },
+    "agents":  {
+                   "master":  "opencode/big-pickle",
+                   "auditor":  "opencode/deepseek-v4.1-flash-free",
+                   "coder-plus":  "opencode/deepseek-v4.1-flash-free",
+                   "researcher":  "opencode/deepseek-v4.1-flash-free",
+                   "coder":  "opencode/deepseek-v4.1-flash-free",
+                   "scribe":  "opencode/muse-ember-1.1-free"
+               }
+}
