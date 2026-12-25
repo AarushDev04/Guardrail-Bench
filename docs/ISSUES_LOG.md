@@ -52,3 +52,7 @@ Rows marked `FIXED R4` were logged first as intended fixes, then implemented and
 | E-38 | R5 | resources | Streamlit RSS measured idle (75 MB) + API with NER (170 MB); not measured under real sessions or inside Docker/512 MB tier | OPEN |
 | E-39 | R4 | benchmark | Fresh v2 test split has 2 unseen misses; inspecting them would burn it. Rotate to a new split before the next tuning round | NOTE |
 | E-40 | R5 | tests | Passing `timeout=` per call to Starlette `TestClient` raised a deprecation warning | FIXED R5 |
+| E-41 | D3 | injection | `InjectionGuard.score_local` O(n²) on repeated `<!--` causes >250 ms on `<!--`*5000 | OPEN (design trade-off; new task T-1.4-xfail-1) |
+| E-42 | D3 | pii | `PIIGuard.redact` quadratic backtracking on `a`*20000 causes >250 ms | OPEN (new task T-1.4-xfail-2) |
+| E-43 | D2 | telemetry | Read-only SQLite (`PRAGMA query_only=ON`) causes HTTP 500 when cache/log writes fail | OPEN (new task for app fix) |
+| E-44 | D3 | evaluator | Lone surrogate in request crashes FastAPI 422 rendering (UnicodeEncodeError) | OPEN (new task for app fix) |
