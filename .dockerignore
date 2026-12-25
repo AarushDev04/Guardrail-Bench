@@ -1,0 +1,17 @@
+.git
+.agent
+.opencode
+scripts
+tests
+docs
+__pycache__
+**/__pycache__
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.env
+.venv
+*.zip
+benchmark_results_*.json
+.pytest_cache
