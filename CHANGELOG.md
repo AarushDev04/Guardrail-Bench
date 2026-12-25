@@ -2,6 +2,7 @@
 Format: Keep a Changelog. Entries under [Unreleased] are added by `scripts/commit_task.py`; `scripts/milestone.py` cuts releases.
 
 ## [Unreleased]
+- T-1.2: Added Dockerfile, .dockerignore and start.sh (REV-002)
 - T-1.1: Split runtime/dev requirements with bounded version ranges (REV-001)
 
 ## [0.5.0] - 2026-12-19 (handoff baseline: Day 1 through Round 5)

@@ -1,0 +1,80 @@
+{
+  "task": "T-1.2",
+  "ok": true,
+  "ts": "2026-12-25T18:37:35Z",
+  "content_hash": "8d647bd66182421a1e23c934dc054dd870b5cd228f65d41ed0a1038a994b912f",
+  "tests_passed": 279,
+  "tests_ran": true,
+  "checks": [
+    {
+      "name": "ledger_integrity",
+      "ok": true,
+      "detail": "14 ledger entries ok"
+    },
+    {
+      "name": "scope",
+      "ok": true,
+      "detail": "all changes within ownership"
+    },
+    {
+      "name": "protected_harness",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "test_split_untouched",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "work_present",
+      "ok": true,
+      "detail": "4 files changed"
+    },
+    {
+      "name": "line_limit",
+      "ok": true,
+      "detail": "all python files < 250 lines"
+    },
+    {
+      "name": "forbidden_patterns",
+      "ok": true,
+      "detail": "none found"
+    },
+    {
+      "name": "no_dataset_memorization",
+      "ok": true,
+      "detail": "no dataset text embedded in code"
+    },
+    {
+      "name": "compiles",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "report",
+      "ok": true,
+      "detail": "report complete and file list matches the diff"
+    },
+    {
+      "name": "tests_pass",
+      "ok": true,
+      "detail": "279 passed"
+    },
+    {
+      "name": "test_count_not_decreased",
+      "ok": true,
+      "detail": "279 >= baseline 237"
+    },
+    {
+      "name": "acceptance: python -m pytest tests/test_docker_static.py -q",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "acceptance: bash -n start.sh",
+      "ok": true,
+      "detail": "ok"
+    }
+  ]
+}

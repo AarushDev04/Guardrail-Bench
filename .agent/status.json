@@ -15,6 +15,38 @@
       "status": "merged",
       "submitted": "2026-12-23T18:11:26Z",
       "submitted_hash": "f6c21bc5cdeb1902895202f826ce829cdbab7c25d8dc7ec2c930f249fe395b9a"
+    },
+    "T-1.2": {
+      "approved_hash": "8d647bd66182421a1e23c934dc054dd870b5cd228f65d41ed0a1038a994b912f",
+      "audited_hash": "8d647bd66182421a1e23c934dc054dd870b5cd228f65d41ed0a1038a994b912f",
+      "base": "71c367a7a85c3e2ce8218807f4fefa368e4f7d53",
+      "commit": "cfba5c0",
+      "feedback": "",
+      "gate_failures": 1,
+      "last_gate_failures": [
+        "scope"
+      ],
+      "merged": "2026-12-25T18:37:39Z",
+      "revision": "REV-002",
+      "rework": 1,
+      "started": "2026-12-25T16:36:13Z",
+      "status": "merged",
+      "submitted": "2026-12-25T17:13:43Z",
+      "submitted_hash": "8d647bd66182421a1e23c934dc054dd870b5cd228f65d41ed0a1038a994b912f"
+    },
+    "T-1.4": {
+      "base": "71c367a7a85c3e2ce8218807f4fefa368e4f7d53",
+      "gate_failures": 0,
+      "rework": 0,
+      "started": "2026-12-25T16:42:35Z",
+      "status": "in_progress"
+    },
+    "T-1.5": {
+      "base": "71c367a7a85c3e2ce8218807f4fefa368e4f7d53",
+      "gate_failures": 0,
+      "rework": 0,
+      "started": "2026-12-25T16:42:41Z",
+      "status": "in_progress"
     }
   }
 }

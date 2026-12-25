@@ -1,0 +1,75 @@
+{
+  "task": "T-1.4",
+  "ok": false,
+  "ts": "2026-12-23T18:39:35Z",
+  "content_hash": "66b4044c610fa54ad94efaf66fe8fa7fe87767118ce66b4f7630cd9e14c5930e",
+  "tests_passed": 51,
+  "tests_ran": true,
+  "checks": [
+    {
+      "name": "ledger_integrity",
+      "ok": true,
+      "detail": "9 ledger entries ok"
+    },
+    {
+      "name": "scope",
+      "ok": true,
+      "detail": "all changes within ownership"
+    },
+    {
+      "name": "protected_harness",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "test_split_untouched",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "work_present",
+      "ok": true,
+      "detail": "1 files changed"
+    },
+    {
+      "name": "line_limit",
+      "ok": true,
+      "detail": "all python files < 250 lines"
+    },
+    {
+      "name": "forbidden_patterns",
+      "ok": true,
+      "detail": "none found"
+    },
+    {
+      "name": "no_dataset_memorization",
+      "ok": true,
+      "detail": "no dataset text embedded in code"
+    },
+    {
+      "name": "compiles",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "report",
+      "ok": true,
+      "detail": "report complete and file list matches the diff"
+    },
+    {
+      "name": "tests_pass",
+      "ok": false,
+      "detail": "rc=1 passed=51 failed=1"
+    },
+    {
+      "name": "test_count_not_decreased",
+      "ok": false,
+      "detail": "51 < baseline 237"
+    },
+    {
+      "name": "acceptance: python -m pytest tests/test_hostile.py -q",
+      "ok": false,
+      "detail": "1 failed, 19 passed, 4 xfailed, 1 warning in 19.15s"
+    }
+  ]
+}

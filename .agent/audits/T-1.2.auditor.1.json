@@ -1,0 +1,19 @@
+{
+  "task": "T-1.2",
+  "by": "auditor",
+  "verdict": "PASS",
+  "notes": "Verified gate PASS (all checks), protected harness intact, only 4 owned files added (no tracked diff outside harness-managed .agent files). acceptance: tests/test_docker_static.py 12 passed; bash -n start.sh rc=0 (via test). Dockerfile reviewed line-by-line: python:3.11-slim, appuser + USER, no-cache pip install, pinned en_core_web_sm-3.8.0 wheel URL, COPY only app/ui/data/start.sh/requirements.txt (no .env), EXPOSE 7860, HEALTHCHECK on /_stcore/health, PYTHONUNBUFFERED=1, CMD bash start.sh; rework DB_PATH=/app/data/traces.db correctly maps to app/config.py db_path via pydantic-settings and /health checks store.writable(). start.sh uses set -euo pipefail, loopback uvicorn --workers 1, python urllib 30s health wait, GUARDRAIL_API export, exec streamlit . Full suite 278 passed, 1 failed, 4 xfailed; the single failure tests/test_injection.py::test_local_path_is_fast (34.8ms vs 20ms) is a pre-existing timing flake (passes in isolation, file untouched, also flagged in the first audit). Known limitation: trap cleanup is discarded by following exec streamlit (report discloses; spec self-contradictory); docker build/run unverified by design (T-1.3). Report claims match observed output.",
+  "model": "deepseek-v4.1-flash-free",
+  "ts": "2026-12-25T17:18:57Z",
+  "content_hash": "8d647bd66182421a1e23c934dc054dd870b5cd228f65d41ed0a1038a994b912f",
+  "checks": {
+    "scope": true,
+    "spec_match": true,
+    "tests_meaningful": true,
+    "no_regression": true,
+    "security": true,
+    "report_accurate": true,
+    "objective_alignment": true,
+    "no_overfit": true
+  }
+}

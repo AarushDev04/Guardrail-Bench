@@ -22,3 +22,9 @@ Two kinds of entries:
 - Files: `.agent/gates/T-1.1.json` (+60/-0), `.agent/ledger.jsonl` (+1/-0), `.agent/reports/T-1.1.md` (+22/-0), `.agent/status.json` (+12/-0), `requirements-dev.txt` (+5/-0), `requirements.txt` (+2/-3), `tests/test_packaging.py` (+119/-0)
 - Gate: PASS (237 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 0
 - Summary: - `requirements.txt` now contains only runtime pins, adds `pandas>=2.2,<3`, and removes `pytest`/`pytest-cov`; every non-comment line is a bounded `name>=X,<Y` pin and the spaCy model comment is kept. - `requirements-dev.txt` starts with `-r requirements.txt` and adds `pytest>=8,<9` and `pytest-cov>=5,<6`; comments note that test imports such as `httpx` (TestClient) and `streamlit.testing` come fr
+
+### REV-002 | 2026-12-25T18:37:39Z | T-1.2 | Dockerfile, .dockerignore, start.sh (static-verified)
+- Commit: `cfba5c0`
+- Files: `.agent/reports/T-1.2.md` (+24/-0), `.dockerignore` (+17/-0), `Dockerfile` (+31/-0), `start.sh` (+40/-0), `tests/test_docker_static.py` (+164/-0)
+- Gate: PASS (279 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 1
+- Summary: Added `Dockerfile` (python:3.11-slim base, non-root `appuser` created with `useradd`, pip requirements install, pinned `en_core_web_sm-3.8.0` wheel URL, EXPOSE 7860, HEALTHCHECK against `/_stcore/health`, ENV PYTHONUNBUFFERED=1, CMD bash start.sh). Added `.dockerignore` excluding git, tests, docs, agent/opencode/scripts, caches, databases, .env, .venv and zips. Added `start.sh` to launch one uvico
