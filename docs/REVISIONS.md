@@ -34,3 +34,9 @@ Two kinds of entries:
 - Files: `.agent/reports/T-1.4.md` (+27/-0), `tests/test_hostile.py` (+195/-0)
 - Gate: PASS (279 tests) | auditor PASS (model opencode/deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 2
 - Summary: Created `tests/test_hostile.py` using the in-process FastAPI `TestClient` and mocked upstream from `tests/test_proxy_e2e.py`. It covers oversized 100 KB / 1 MB bodies, deeply nested JSON, null bytes / 10k-emoji / lone-surrogate payloads, 20-thread x 5-request 429 concurrency, malformed upstream 200 responses (invalid JSON, empty choices, HTML), read-only SQLite mid-run, and 250 ms regex-time guard
+
+### REV-004 | 2026-12-28T16:56:31Z | T-1.5 | Resource and latency measurement tool
+- Commit: `00d2b16`
+- Files: `.agent/reports/T-1.5.md` (+34/-0), `bench/__init__.py` (+1/-0), `bench/measure_resources.py` (+231/-0), `tests/test_measure.py` (+118/-0)
+- Gate: PASS (283 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 1
+- Summary: Created `bench/__init__.py`, `bench/measure_resources.py` and `tests/test_measure.py`. `measure_resources.py` starts `uvicorn app.main:app` in a subprocess on a free port with blanked API keys and a temp `DB_PATH`, waits for `/health`, sends N mixed benign/PII/injection requests, and summarises `guardrail_meta.proxy_overhead_ms`. Pure helpers `percentile`, `summarise`, `parse_ps_output`, `meets_ta

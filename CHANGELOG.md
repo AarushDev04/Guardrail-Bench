@@ -2,6 +2,7 @@
 Format: Keep a Changelog. Entries under [Unreleased] are added by `scripts/commit_task.py`; `scripts/milestone.py` cuts releases.
 
 ## [Unreleased]
+- T-1.5: Resource/latency measurement tool (REV-004)
 - T-1.4: Hostile-input and failsafe tests (REV-003)
 - T-1.2: Added Dockerfile, .dockerignore and start.sh (REV-002)
 - T-1.1: Split runtime/dev requirements with bounded version ranges (REV-001)

@@ -1,0 +1,19 @@
+{
+  "task": "T-1.5",
+  "by": "auditor",
+  "verdict": "PASS",
+  "notes": "Re-ran gate (PASS, scope/protected/test-split/line-limit/forbidden all PASS), tests/test_measure.py (14 passed in 0.24s), full suite (283 passed, 4 xfailed, 1 warning in 171.05s, matching the report counts). Read bench/measure_resources.py (231 lines), bench/__init__.py and tests/test_measure.py in full: all rework items fixed (parse_ps_output catches OverflowError for 400-digit input; main rejects n<1 via argparse before start_server, covered by parametrized mock test; build_result returns meets_targets False on empty latencies, covered by test). Spec coverage verified by code reading: uvicorn subprocess with GROQ/GEMINI keys blanked and temp DB_PATH, /health wait, N mixed benign/PII/injection payloads, proxy_overhead_ms p50/p95/max, RSS via psutil else ps -o rss=, --ui dashboard RSS, try/finally stop_process, required JSON fields, targets 35/65. Minor observation, not blocking: meets_targets uses <= so exactly 35.0/65.0 passes while the PRD wording is strict '<'. Auditor sandbox denied python -c, the bench script and --help, so adversarial probes were limited to the suite cases I could run (400-digit ps output, n=0/-5, empty summaries) plus code reading; live smoke numbers in the report were not re-executed.",
+  "model": "deepseek-v4.1-flash-free",
+  "ts": "2026-12-28T16:51:29Z",
+  "content_hash": "b473bb7f18b470fea090402d59a98b6be07d904832640daeb5b5dbfd606d4752",
+  "checks": {
+    "scope": true,
+    "spec_match": true,
+    "tests_meaningful": true,
+    "no_regression": true,
+    "security": true,
+    "report_accurate": true,
+    "objective_alignment": true,
+    "no_overfit": true
+  }
+}
