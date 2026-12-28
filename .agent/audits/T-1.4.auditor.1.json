@@ -1,0 +1,9 @@
+{
+  "task": "T-1.4",
+  "by": "auditor",
+  "verdict": "REWORK",
+  "notes": "1. .agent/reports/T-1.4.md:13 claims 'Line count: 188 lines for tests/test_hostile.py'; actual is 194 lines (git diff --no-index --numstat -- /dev/null tests/test_hostile.py -> '194 0'). Correct the report to the true line count. Everything else verified: gate PASS; acceptance python -m pytest tests/test_hostile.py -q -> 20 passed, 4 xfailed; full python -m pytest -q -> 279 passed, 4 xfailed (2 extra passed due to concurrently written T-1.5 tests); all four strict xfails reproduce with --runxfail as genuine app errors (UnicodeEncodeError on lone surrogate, sqlite3.OperationalError on read-only DB, InjectionGuard comment_repeat >250ms, PIIGuard a_repeat >250ms); no existing tests modified; scope clean.",
+  "model": "deepseek-v4.1-flash-free",
+  "ts": "2026-12-25T18:52:01Z",
+  "content_hash": "c2cb2a3226b93c5b35f35c38f441798623e4af68bb99ef3e657aae00c53b7ab2"
+}

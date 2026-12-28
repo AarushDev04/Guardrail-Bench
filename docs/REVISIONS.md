@@ -28,3 +28,9 @@ Two kinds of entries:
 - Files: `.agent/reports/T-1.2.md` (+24/-0), `.dockerignore` (+17/-0), `Dockerfile` (+31/-0), `start.sh` (+40/-0), `tests/test_docker_static.py` (+164/-0)
 - Gate: PASS (279 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 1
 - Summary: Added `Dockerfile` (python:3.11-slim base, non-root `appuser` created with `useradd`, pip requirements install, pinned `en_core_web_sm-3.8.0` wheel URL, EXPOSE 7860, HEALTHCHECK against `/_stcore/health`, ENV PYTHONUNBUFFERED=1, CMD bash start.sh). Added `.dockerignore` excluding git, tests, docs, agent/opencode/scripts, caches, databases, .env, .venv and zips. Added `start.sh` to launch one uvico
+
+### REV-003 | 2026-12-28T16:27:22Z | T-1.4 | Hostile-input and failsafe test suite
+- Commit: `82efec9`
+- Files: `.agent/reports/T-1.4.md` (+27/-0), `tests/test_hostile.py` (+195/-0)
+- Gate: PASS (279 tests) | auditor PASS (model opencode/deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 2
+- Summary: Created `tests/test_hostile.py` using the in-process FastAPI `TestClient` and mocked upstream from `tests/test_proxy_e2e.py`. It covers oversized 100 KB / 1 MB bodies, deeply nested JSON, null bytes / 10k-emoji / lone-surrogate payloads, 20-thread x 5-request 429 concurrency, malformed upstream 200 responses (invalid JSON, empty choices, HTML), read-only SQLite mid-run, and 250 ms regex-time guard

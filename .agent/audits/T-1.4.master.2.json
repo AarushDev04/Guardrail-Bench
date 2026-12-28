@@ -1,0 +1,10 @@
+{
+  "task": "T-1.4",
+  "by": "master",
+  "verdict": "PASS",
+  "notes": "Spec match verified: 100KB/1MB 413/422 & upstream untouched, depth 100/5000 4xx, null byte/10k emoji 200, lone surrogate strict-xfail, 20x5 429 storm 100x200 offline/gemini, invalid JSON/empty choices/HTML 200 offline, read-only SQLite strict-xfail via PRAGMA query_only=ON, 6 specified adversarial strings with <250ms unchanged; _fastest_cpu_ms now warm-up + perf_counter min-of-5 fixes 15.6ms tick flake; real defects disclosed in Risks for fix tasks (E-41..E-44).",
+  "model": "opencode/big-pickle",
+  "ts": "2026-12-28T16:18:30Z",
+  "content_hash": "540ea4d0775948658cdeb5df8fdc03d0899a5f0b0c4dc20535c9461c871029b8",
+  "evidence": "python -m pytest tests/test_hostile.py -q -> 20 passed, 4 xfailed in 34.42s (even under concurrent load); targeted edge probes (-k oversized_body/deeply_nested/non-xfail timing) -> 12 passed, 12 deselected in 5.90s; read full tests/test_hostile.py (195 lines) and report line by line against card"
+}
