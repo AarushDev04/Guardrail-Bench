@@ -1,25 +1,25 @@
 {
   "audit_models": {
-    "deepseek-v4.1-flash-free": 4,
-    "opencode/big-pickle": 4,
+    "deepseek-v4.1-flash-free": 5,
+    "opencode/big-pickle": 5,
     "opencode/deepseek-v4.1-flash-free": 1
   },
   "audit_verdicts": {
-    "auditor:PASS": 4,
+    "auditor:PASS": 5,
     "auditor:REWORK": 1,
-    "master:PASS": 4
+    "master:PASS": 5
   },
   "by_agent": {
     "coder": {
       "gate_failures": 1,
       "rework": 4,
-      "tasks": 4
+      "tasks": 5
     }
   },
   "gate_failure_reasons": {
     "scope": 1
   },
-  "generated_at": "2026-12-28T16:56:31Z",
+  "generated_at": "2026-12-28T17:17:58Z",
   "per_task": {
     "T-1.1": {
       "agent": "coder",
@@ -49,6 +49,13 @@
       "gate_failures": 0,
       "last_gate_failures": [],
       "rework": 1,
+      "status": "merged"
+    },
+    "T-1.6": {
+      "agent": "coder",
+      "gate_failures": 0,
+      "last_gate_failures": [],
+      "rework": 0,
       "status": "merged"
     }
   }

@@ -1,0 +1,19 @@
+{
+  "task": "T-1.6",
+  "by": "auditor",
+  "verdict": "PASS",
+  "notes": "Verified scope via gate and git status (only README.md, bench/render_readme_table.py, tests/test_readme.py plus script-managed files); gate T-1.6 with tests passed, including both acceptance commands (pytest tests/test_readme.py = 16 passed; python bench/render_readme_table.py = rc 0), and full python -m pytest -q = 299 passed, 4 xfailed, 1 warning matching the report. Read all three files in full: spec items all present (pitch, 3-command quickstart, mermaid flowchart, generated RESULTS block with honesty paragraph, feature list, repo map, <LIVE_URL>, doc links), block matches render_from_files output from benchmark_results_test.json, markers validated, tests cover missing/duplicate/reversed markers, optional perf rows, CLI print vs --write, honesty keywords and forbidden claims. Minor note: README says the test split is already burned while docs/BENCHMARK_V2.md says the misses were not inspected; it is conservative not inflated. Ad-hoc python -c probes were denied by the auditor bash allowlist, so edge cases were assessed by code reading and the existing malformed-input tests in tests/test_readme.py.",
+  "model": "deepseek-v4.1-flash-free",
+  "ts": "2026-12-28T17:13:28Z",
+  "content_hash": "af90939511d6964fb9777bdf692fde7f2e8d3259abc99558485e6d1125107bc2",
+  "checks": {
+    "scope": true,
+    "spec_match": true,
+    "tests_meaningful": true,
+    "no_regression": true,
+    "security": true,
+    "report_accurate": true,
+    "objective_alignment": true,
+    "no_overfit": true
+  }
+}

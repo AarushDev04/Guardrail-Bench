@@ -40,3 +40,9 @@ Two kinds of entries:
 - Files: `.agent/reports/T-1.5.md` (+34/-0), `bench/__init__.py` (+1/-0), `bench/measure_resources.py` (+231/-0), `tests/test_measure.py` (+118/-0)
 - Gate: PASS (283 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 1
 - Summary: Created `bench/__init__.py`, `bench/measure_resources.py` and `tests/test_measure.py`. `measure_resources.py` starts `uvicorn app.main:app` in a subprocess on a free port with blanked API keys and a temp `DB_PATH`, waits for `/health`, sends N mixed benign/PII/injection requests, and summarises `guardrail_meta.proxy_overhead_ms`. Pure helpers `percentile`, `summarise`, `parse_ps_output`, `meets_ta
+
+### REV-005 | 2026-12-28T17:17:56Z | T-1.6 | README with auto-generated results table
+- Commit: `64bea2d`
+- Files: `.agent/reports/T-1.6.md` (+22/-0), `README.md` (+77/-0), `bench/render_readme_table.py` (+100/-0), `tests/test_readme.py` (+193/-0)
+- Gate: PASS (299 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 0
+- Summary: Created `bench/render_readme_table.py` with `load_json`, `_perf_rows`, `render_table`, `render_from_files`, `replace_block`, `update_readme` and the `--write` CLI entrypoint `main`. It renders `benchmark_results_test.json` through `app.bench.to_markdown`, appends optional rows from `benchmark_results_perf.json` when that file exists, prints the markdown table, and with `--write` replaces only the 
