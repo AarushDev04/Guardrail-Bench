@@ -1,6 +1,6 @@
 {
   "files": {
-    ".agent/tasks.json": "44b96f1840bade6bf462214d0f24d9f22b5068df6c5994183e5c69501fa16a38",
+    ".agent/tasks.json": "354957dda9c8972350fa36497916d767fb33c807eb6f876fad68f1b7e6fd7b94",
     ".opencode/agents/auditor.md": "d3bf21fbf72040fc975ec9a5eea69a661c5f3d51a385e67d68a7948e03b2f235",
     ".opencode/agents/coder-plus.md": "19e0060cf978c0fe1b947202213f5d41e28da1a14ec264a1304873f1896bb1cf",
     ".opencode/agents/coder.md": "99cb20ebab640f0f5e85486e13d451c5972113c8609001ed03a5d00e368c8426",

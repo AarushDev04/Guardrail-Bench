@@ -61,15 +61,20 @@
   {
    "id": "T-1.3",
    "milestone": "M1",
-   "title": "HUMAN: docker build and run smoke",
-   "agent": "human",
-   "kind": "human",
+   "title": "Docker build and run smoke (AGENT-RUN)",
+   "agent": "coder",
+   "kind": "code",
    "risk": "low",
    "depends_on": [
     "T-1.2"
    ],
-   "owns": [],
-   "acceptance": [],
+   "owns": [
+    "docs/evidence/T-1.3.md"
+   ],
+   "acceptance": [
+    "bash -n start.sh",
+    "python scripts/protect.py check"
+   ],
    "spec": "On a machine with Docker: `docker build -t guardrailbench .`; record image size (must be < 1.2 GB); `docker run -p 7860:7860 guardrailbench`; open http://localhost:7860; click all 6 presets; run `docker stats --no-stream` and note memory (target < 512 MB idle; note the figure under use). Evidence string must contain: image size, idle MB, MB after 20 preset clicks, any error. If the build fails, paste the failing step into docs/ISSUES_LOG.md as a new E-row and block T-1.2 for rework.",
    "changelog": "",
    "forbid": []
