@@ -32,3 +32,24 @@ coder -> (2 failed reworks) -> coder-plus -> (2 failed reworks) -> human. Securi
 
 ## Style
 Match the surrounding code. Small functions. Explicit over clever. Docstrings state behaviour, not history. Comments explain *why*.
+
+
+## Owner delegation (Aarush, 31 Dec 2026)
+This section overrides earlier rules that reserve git writes, harness edits
+or HUMAN cards for the owner. It applies to the master agent only.
+
+Allowed without asking: git add (named files), commit, tag, push;
+edits to harness files and tasks.json; protect.py update --i-am-the-human
+(as the owner's delegate); Docker, browser automation and deploy commands.
+
+Always:
+1. Log each delegated action in docs/DELEGATION_LOG.md (date, command,
+   reason, result) and commit the entry.
+2. Label results AGENT-RUN. Never describe them as human-verified.
+3. Never weaken a test, gate or threshold to get a pass, never edit the
+   ledger or an audit by hand, never record another agent's verdict.
+4. Never read, print or commit .env or any key.
+5. Never force-push, reset --hard, or delete untracked work.
+6. Never read the test split outside the cards that allow it.
+Stop and ask only for: credentials, spending money, destructive actions,
+or a change to a benchmark target.
