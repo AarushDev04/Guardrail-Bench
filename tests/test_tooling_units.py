@@ -104,3 +104,55 @@ def test_agent_files_have_valid_frontmatter_and_least_privilege() -> None:
     assert "mode: primary" in (ROOT / ".opencode" / "agents" / "master.md").read_text()
     cfg = json.loads((ROOT / "opencode.json").read_text())
     assert cfg["default_agent"] == "master" and cfg["permission"]["bash"]["git commit*"] == "deny"
+
+
+def _last_bash_verdict(rules: dict[str, str], command: str) -> str:
+    """Return the verdict of the last matching bash permission rule."""
+    import fnmatch
+    verdict = "allow"
+    for pattern, value in rules.items():
+        if fnmatch.fnmatchcase(command, pattern):
+            verdict = value
+    return verdict
+
+
+def _frontmatter_bash_rules(text: str) -> dict[str, str]:
+    """Extract ordered bash rules from an agent file's YAML frontmatter."""
+    import re
+    fm = re.match(r"---\n(.*?)\n---\n", text, re.S).group(1)
+    m = re.search(r"(?ms)^  bash:\n((?:    .*\n?)+)", fm)
+    if not m:
+        return {}
+    rules: dict[str, str] = {}
+    for line in m.group(1).splitlines():
+        mm = re.match(r'^    "?([^":]+)"?:\s*(allow|deny)\s*$', line)
+        if mm:
+            rules[mm.group(1)] = mm.group(2)
+    return rules
+
+
+def test_delegated_permissions_use_last_match_wins() -> None:
+    """Global config locks git writes; only master gets them, never force-push or hard reset."""
+    cfg = json.loads((ROOT / "opencode.json").read_text())
+    global_bash = cfg["permission"]["bash"]
+    assert "edit" not in cfg["permission"] or cfg["permission"]["edit"] == "deny"
+    for cmd in ("git commit --dry-run", "git push --dry-run", "git push --force origin main", "git reset --hard HEAD"):
+        assert _last_bash_verdict(global_bash, cmd) == "deny", cmd
+
+    for name in ("master", "coder", "coder-plus", "auditor", "scribe", "researcher"):
+        text = (ROOT / ".opencode" / "agents" / f"{name}.md").read_text()
+        rules = _frontmatter_bash_rules(text) or global_bash
+        if name == "master":
+            assert "edit: deny" in text.split("---")[1]
+            for cmd in ("git commit --dry-run", "git push --dry-run", "git push origin main", "git add docs/DELEGATION_LOG.md"):
+                assert _last_bash_verdict(rules, cmd) == "allow", cmd
+            for cmd in ("git push --force origin main", "git push origin main --force",
+                        "git push -f origin main", "git push origin main -f",
+                        "git push --force-with-lease origin main",
+                        "git reset --hard HEAD", "git add -A", "git add .", "git clean -fd",
+                        "docker system prune -a"):
+                assert _last_bash_verdict(rules, cmd) == "deny", cmd
+        else:
+            for cmd in ("git commit --dry-run", "git commit -m x",
+                        "git push --dry-run", "git push origin main"):
+                assert _last_bash_verdict(rules, cmd) == "deny", f"{name}: {cmd}"

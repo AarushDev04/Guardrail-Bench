@@ -1,40 +1,25 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "master",
-  "instructions": [
-    "AGENTS.md"
-  ],
+  "instructions": ["AGENTS.md"],
   "share": "disabled",
   "permission": {
     "webfetch": "deny",
     "bash": {
+      "git push*": "deny",
       "git commit*": "deny",
-      "*": "allow",
-      "git add -A*": "deny",
-      "git add .": "deny",
-      "git add --all*": "deny",
-      "git push --force*": "deny",
-      "git push * --force*": "deny",
-      "git push -f*": "deny",
-      "git push * -f*": "deny",
-      "git reset --hard*": "deny",
-      "git clean*": "deny",
-      "docker system prune*": "deny"
-    },
-    "edit": "allow",
-    "read": {
-      "*": "allow",
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.env.example": "allow"
+      "git add*": "deny",
+      "git reset*": "deny",
+      "git checkout*": "deny",
+      "git stash*": "deny",
+      "rm -rf*": "deny",
+      "pip *": "deny",
+      "curl *": "deny",
+      "wget *": "deny"
     }
   },
   "agent": {
-    "build": {
-      "disable": true
-    },
-    "general": {
-      "disable": true
-    }
+    "build": {"disable": true},
+    "general": {"disable": true}
   }
 }

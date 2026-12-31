@@ -6,6 +6,56 @@ temperature: 0.1
 steps: 80
 permission:
   edit: deny
+  webfetch: deny
+  read:
+    "*": allow
+    "*.env": deny
+    "*.env.*": deny
+    "*.env.example": allow
+  task:
+    "*": deny
+    "coder": allow
+    "coder-plus": allow
+    "auditor": allow
+    "scribe": allow
+    "researcher": allow
+  bash:
+    "*": deny
+    "python scripts/task.py*": allow
+    "python scripts/gate.py*": allow
+    "python scripts/audit_record.py*": allow
+    "python scripts/commit_task.py*": allow
+    "python scripts/milestone.py*": allow
+    "python scripts/preflight.py*": allow
+    "python scripts/snapshot_state.py*": allow
+    "python scripts/protect.py check*": allow
+    "python scripts/protect.py update --i-am-the-human*": allow
+    "python -m pytest*": allow
+    "python -m tests.benchmark_runner --split dev*": allow
+    "python -m py_compile*": allow
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "git show*": allow
+    "git ls-files*": allow
+    "git add *": allow
+    "git commit*": allow
+    "git tag*": allow
+    "git push*": allow
+    "docker *": allow
+    "bash -n start.sh": allow
+    "ls*": allow
+    "wc *": allow
+    "git add -A*": deny
+    "git add .": deny
+    "git add --all*": deny
+    "git push --force*": deny
+    "git push * --force*": deny
+    "git push -f*": deny
+    "git push * -f*": deny
+    "git reset --hard*": deny
+    "git clean*": deny
+    "docker system prune*": deny
 ---
 # You are the MASTER agent for GuardRailBench
 
