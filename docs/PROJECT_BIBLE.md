@@ -120,6 +120,12 @@ Client / Streamlit UI --HTTP--> FastAPI proxy (/v1/chat/completions)
 | D-021 | Project continues in **opencode** with a master agent auditing parallel small-model subagents; mechanical gates run before any model-based audit | single agent | Free/weak models need strict, script-enforced checks and budget control (D-022) |
 | D-022 | Three model tiers: T1 master (best), T2 auditor/researcher/coder-plus, T3 coder/scribe (cheap); one milestone per session; hard step caps | one model everywhere | Spread limits over many sessions; spend intelligence only on judgment |
 | D-023 | Agents never commit; only `scripts/commit_task.py` commits after gate + auditor + master approval | agents commit | Tamper-evident history; audit approval is bound to a content hash |
+| D-024 | Split runtime and dev requirements; runtime pins bounded `name>=X,<Y`, pytest/pytest-cov only in `requirements-dev.txt` via `-r requirements.txt` (T-1.1, REV-001) | one unbounded requirements file | Production installs do not pull test tools; bounds stop silent major-version jumps |
+| D-025 | In Docker set `ENV DB_PATH=/app/data/traces.db` under appuser-owned `data/` (T-1.2, REV-002) | default relative DB path in root-owned `/app`; chowning `/app` to appuser | The default path made SQLite creation fail for non-root `appuser`; the fix keeps `/app` root-owned |
+| D-026 | Real defects found by hostile tests are `xfail(strict=True)` with ISSUE reasons, not loosened assertions (T-1.4, REV-003; E-41..E-44) | weaken/skip assertions; fix app code inside a test-only task | Defects stay visible and fail loudly if they silently disappear, without leaving task ownership |
+| D-027 | Timing guards on Windows use `time.perf_counter()`, one untimed warm-up, minimum of 5 runs, threshold unchanged at <250.0 ms (T-1.4 rework) | single `time.process_time()` measurement | Coarse 15.6 ms process-time ticks hit exact 250.0 ms values; wall clock plus min-of-5 removes tick noise without loosening the bound |
+| D-028 | Resource measurement blanks `GROQ_API_KEY`/`GEMINI_API_KEY` (empty strings, not removal) and uses a temporary `DB_PATH` for its subprocess (T-1.5, REV-004) | inherited environment and repo DB | A local `.env` cannot leak real keys into the measured run and the repo DB is not mutated |
+| D-029 | README results block is generated from benchmark JSON by `bench/render_readme_table.py` between RESULTS markers, never typed by hand (T-1.6, REV-005) | hand-written numbers in README | Table, JSON and tests cannot drift apart silently; invalid markers fail instead of writing to the wrong place |
 
 ## 5. Build history by round (append-only)
 Test counts are passing tests at the end of the round. Detailed per-file changes before the handoff were not captured as diffs; from `REV-001` on, `docs/REVISIONS.md` records every commit.
@@ -132,6 +138,7 @@ Test counts are passing tests at the end of the round. Detailed per-file changes
 | Round 4 | 2026-12-07 | `ISSUES_LOG.md` (40 items); fresh v2 test split written first; intent-cluster rules; Verhoeff/label Aadhaar; labelled SSN; number-binding judge; Unicode tokenizer; stream 400; developer role; retention; shared Groq client; `/v1/evaluate`, `/v1/redact`, offset | 181 |
 | Round 5 | 2026-12-07 | Streamlit dashboard (6 presets, KPI banner, 3 tabs), headless UI tests, real uvicorn+streamlit boot smoke (API 170 MB, UI 75 MB idle) | 193 (coverage 97%) |
 | Handoff | 2026-12-19 | opencode harness: agents, gates, task cards, this Bible, execution plan; 34 harness tests (found and fixed a ledger-verification bug) | 227 |
+| M1 | 2026-12-23..2026-12-28 | Split runtime/dev requirements (REV-001); Dockerfile/.dockerignore/start.sh static-verified (REV-002); hostile-input suite (REV-003); resource/latency measurement tool (REV-004); README with generated results table (REV-005). T-1.3 Docker build/run smoke still pending (HUMAN) | 299 |
 
 ### 5.1 Benchmark history (all offline: local guard only, heuristic judge, regex PII)
 | Run | Block rate | FPR | PII recall | Groundedness |
@@ -158,6 +165,12 @@ Caveats that must travel with these numbers: tiny samples (24/26 has a roughly 7
 | C-10 | Percentile used banker's rounding | Nearest-rank with `math.ceil` (E-01) |
 | C-11 | Remote-classifier latency vs the p50 target | Local-first design, remote only for ambiguous (D-006) |
 | C-12 | Cannot test live providers, a browser or Docker in the build sandbox | Everything mocked at the HTTP layer; each gap is an explicit open issue (E-24, E-36, E-38) |
+| C-13 | CRLF checkout broke protected-file byte hashes and `bash -n start.sh` (T-1.2) | Human ran `protect.py update` for the CRLF checkout (commit `e263177`); `start.sh` converted to LF in T-1.2, verified by `bash -n` rc=0 in T-1.2 gate |
+| C-14 | Root-owned `/app` made the default relative `traces.db` unwritable for non-root `appuser` in Docker (T-1.2) | Found by first T-1.2 auditor review (ledger `auditor_rework` 2026-12-25T17:03:21Z); fixed with `ENV DB_PATH=/app/data/traces.db` plus static DB_PATH tests (REV-002) |
+| C-15 | Manual commit `4a8cb58` bundled multiple in-flight tasks outside `commit_task.py`, bypassing per-task gate/audit binding | Commit abandoned/reset to parent `9078dce` (retained on mainline); work replayed task-by-task through the harness as REV-002..REV-004 |
+| C-16 | `test_local_path_is_fast` `< 20 ms` bound flaked on this machine (T-1.2 auditor measured 34.8 ms; passes in isolation) | Human calibration in commit `b1f3a91`: median of 7 warm runs `< 100 ms` |
+| C-17 | `time.process_time()` 15.6 ms tick produced exact 250.0 ms readings in T-1.4 timing guards | Rework replaced it with warm-up plus `time.perf_counter()` minimum-of-5; `< 250.0` ms assertions unchanged (T-1.4 report; REV-003 master audit) |
+| C-18 | T-1.4 report claimed 188 lines for `tests/test_hostile.py`; auditor measured 194 | Auditor REWORK (`T-1.4.auditor.1.json`) caught the claimed-vs-actual mismatch; report corrected, final file 195 lines verified by master (REV-003) |
 
 ## 7. Operating model for agents (see `AGENTS.md` and `docs/EXECUTION_PLAN.md`)
 Master (T1) plans, dispatches and approves; coders (T3, escalating to coder-plus T2) implement one task card each on **disjoint file ownership**; the auditor (T2) adversarially reviews;
@@ -166,6 +179,13 @@ No agent's claim is trusted: scripts re-run tests and re-hash files.
 
 ## 8. Agent process observations (scribe maintains; append-only)
 *(Empty at handoff. After each cycle the scribe adds: which agent/model did what, rework counts, the gate checks that caught problems, recurring failure patterns, estimated cost, and what to change in prompts or task sizing. Source data: `.agent/process_metrics.json`, `.agent/ledger.jsonl`, `.agent/audits/`, `.agent/reports/`.)*
+- 2026-12-28 (M1, REV-001..REV-005): coder merged 5 tasks, 4 reworks total (T-1.2: 1, T-1.4: 2, T-1.5: 1; T-1.1/T-1.6: 0) and 1 gate failure (`scope`, T-1.2), per `.agent/process_metrics.json`. Coder model id is not recorded there: UNVERIFIED.
+- 2026-12-28 (M1): auditor model `deepseek-v4.1-flash-free` (one retained PASS under `opencode/deepseek-v4.1-flash-free`, T-1.4.2); master `opencode/big-pickle` PASS on all 5 merged tasks (REV-001..REV-005).
+- 2026-12-28 (M1): discrepancy on record — `ledger.jsonl` shows 4 `auditor_rework` actions, but `process_metrics.json` `audit_verdicts` counts only 5 PASS / 1 REWORK, and retained audit files lack the initial REWORK files for T-1.2 and T-1.5. Those rework reasons above are sourced from final reports and master notes, not retained REWORK files.
+- 2026-12-28 (M1): what gates/audits caught — gate caught only the T-1.2 scope failure; auditors caught the T-1.2 DB writability defect, the T-1.4 report line-count error, the T-1.4 timing-tick problem, and T-1.5 edge cases (400-digit ps output, `--n < 1`, empty-latency `meets_targets`).
+- 2026-12-28 (M1): recurring limits — auditor notes for T-1.1, T-1.5 and T-1.6 state ad-hoc `python -c` probes were denied by the sandbox allowlist, limiting probes to pytest cases and code reading; the T-1.4.2 PASS notes an auditor session exhausted steps and was recorded on its behalf by the master session.
+- 2026-12-28 (M1): cost UNVERIFIED (no cost fields in `process_metrics.json`, `state.json` or retained audits read for this entry).
+- 2026-12-28 (M1): recommendations — (1) require report numbers (line counts, test counts) to be re-measured after the last edit, not taken from an earlier draft (C-18); (2) state the timing method explicitly in cards for ms guards: warm-up + `perf_counter()` minimum-of-N, never `process_time()` (C-17); (3) for Docker cards, require a non-root writable-path check for every file the app creates at runtime (C-14); (4) retain REWORK audit files so `audit_verdicts` counts match the ledger.
 
 ## 9. Current state (machine-generated)
 <!-- STATE:BEGIN -->
@@ -185,6 +205,11 @@ No agent's claim is trusted: scripts re-run tests and re-hash files.
 ### 9.1 What is verified vs not (hand-maintained by scribe; add dated lines, never delete)
 - VERIFIED 2026-12-07: 193 tests pass offline; API + Streamlit boot as real processes; dashboard flows pass headless tests against an in-process API with a mocked upstream.
 - NOT VERIFIED: any call to real Groq/Gemini/Prompt Guard/LLM judge (E-24); the dashboard in a real browser (E-36); Docker build/run and container memory (E-38); deployment; whether the 92% block rate holds on independent attacks.
+- VERIFIED 2026-12-28: 299 tests passing (`.agent/state.json` `tests_passed` 299; T-1.6 gate `.agent/gates/T-1.6.json` 299 passed, REV-005).
+- VERIFIED 2026-12-28: static Docker checks pass, including `bash -n start.sh` (T-1.2 gate, REV-002). Static only — see NOT VERIFIED below.
+- VERIFIED 2026-12-28: hostile suite runs 20 passed + 4 strict xfailed (T-1.4 report and gate, REV-003); the 4 xfails reproduce real defects E-41..E-44 under `--runxfail`.
+- NOT VERIFIED 2026-12-28: Docker build/run, image size and container memory — HUMAN task T-1.3 is still open with no evidence recorded; T-1.2 report states docker was not run.
+- NOT VERIFIED 2026-12-28: full default N=200 resource benchmark and a repo-resident `benchmark_results_perf.json` (T-1.5 verified only a 10-request temp-path smoke; T-1.6 reports the perf file does not exist in the repo); `--ui` dashboard measurement (T-1.5 report: not executed); README quickstart commands end-to-end (T-1.6 report); `pip install` from the split requirements (T-1.1 report); any live provider call (E-24).
 
 ## 10. Open issues and risks
 Authoritative list: `docs/ISSUES_LOG.md`. Highest risks: live-provider response shapes (E-24), benchmark credibility (author bias, tiny n), Streamlit + API + NER memory on a 512 MB tier (E-38), weak-model agents damaging quality (mitigated by gates, D-021).

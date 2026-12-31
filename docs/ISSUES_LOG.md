@@ -56,3 +56,8 @@ Rows marked `FIXED R4` were logged first as intended fixes, then implemented and
 | E-42 | D3 | pii | `PIIGuard.redact` quadratic backtracking on `a`*20000 causes >250 ms | OPEN (new task T-1.4-xfail-2) |
 | E-43 | D2 | telemetry | Read-only SQLite (`PRAGMA query_only=ON`) causes HTTP 500 when cache/log writes fail | OPEN (new task for app fix) |
 | E-44 | D3 | evaluator | Lone surrogate in request crashes FastAPI 422 rendering (UnicodeEncodeError) | OPEN (new task for app fix) |
+- Update to E-38 (2026-12-28): OPEN unchanged. T-1.5 merged the measurement tool (REV-004), but no repo `benchmark_results_perf.json` exists and Docker/container memory still awaits HUMAN T-1.3.
+- Update to E-41 (2026-12-28): OPEN unchanged; reproduced as strict xfail by T-1.4 (REV-003).
+- Update to E-42 (2026-12-28): OPEN unchanged; reproduced as strict xfail by T-1.4 (REV-003).
+- Update to E-43 (2026-12-28): OPEN unchanged; reproduced as strict xfail by T-1.4 (REV-003).
+- Update to E-44 (2026-12-28): OPEN unchanged; reproduced as strict xfail by T-1.4 (REV-003).
