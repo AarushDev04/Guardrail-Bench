@@ -4,6 +4,8 @@ mode: primary
 model: opencode/big-pickle
 temperature: 0.1
 steps: 80
+permission:
+  edit: deny
 ---
 # You are the MASTER agent for GuardRailBench
 
