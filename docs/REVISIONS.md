@@ -46,3 +46,9 @@ Two kinds of entries:
 - Files: `.agent/reports/T-1.6.md` (+22/-0), `README.md` (+77/-0), `bench/render_readme_table.py` (+100/-0), `tests/test_readme.py` (+193/-0)
 - Gate: PASS (299 tests) | auditor PASS (model deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 0
 - Summary: Created `bench/render_readme_table.py` with `load_json`, `_perf_rows`, `render_table`, `render_from_files`, `replace_block`, `update_readme` and the `--write` CLI entrypoint `main`. It renders `benchmark_results_test.json` through `app.bench.to_markdown`, appends optional rows from `benchmark_results_perf.json` when that file exists, prints the markdown table, and with `--write` replaces only the 
+
+### REV-006 | 2026-12-31T08:40:40Z | T-1.7 | Scribe: record M1 in the Bible and issues log
+- Commit: `ada810d`
+- Files: `.agent/reports/T-1.7.md` (+20/-0), `docs/ISSUES_LOG.md` (+5/-0), `docs/PROJECT_BIBLE.md` (+25/-0)
+- Gate: PASS (299 tests) | auditor PASS (model opencode/muse-ember-1.1-free); master PASS (model opencode/big-pickle); rework cycles: 0
+- Summary: - `docs/PROJECT_BIBLE.md`: appended decisions D-024..D-029 in section 4 (requirements split T-1.1/REV-001; Docker `DB_PATH` T-1.2/REV-002; strict xfail for E-41..E-44 and `perf_counter()` min-of-5 timing T-1.4/REV-003; blanked keys/temp DB in measurement subprocess T-1.5/REV-004; generated README results block T-1.6/REV-005), an M1 round row in section 5 (299 tests from `.agent/state.json`), chall

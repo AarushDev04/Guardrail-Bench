@@ -23,14 +23,14 @@
   },
   "coverage_pct": null,
   "dirty_files": 7,
-  "generated_at": "2026-12-28T17:17:58Z",
-  "git_describe": "64bea2d",
-  "git_head": "64bea2d",
+  "generated_at": "2026-12-31T08:40:43Z",
+  "git_describe": "ada810d",
+  "git_head": "ada810d",
   "max_py_file": "ui/dashboard.py",
   "max_py_file_lines": 247,
   "open_issues": 15,
   "tasks_by_status": {
-    "merged": 5
+    "merged": 6
   },
   "tasks_total": 37,
   "tests_failed": null,

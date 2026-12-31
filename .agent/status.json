@@ -78,6 +78,21 @@
       "status": "merged",
       "submitted": "2026-12-28T17:07:55Z",
       "submitted_hash": "af90939511d6964fb9777bdf692fde7f2e8d3259abc99558485e6d1125107bc2"
+    },
+    "T-1.7": {
+      "approved_hash": "c7280ace434bea3e0075672eacc6c2629e2622b2d6c814688f7040fd56abd34f",
+      "audited_hash": "c7280ace434bea3e0075672eacc6c2629e2622b2d6c814688f7040fd56abd34f",
+      "base": "18278f3d377a25885eb4cede383b6bd5896e001b",
+      "commit": "ada810d",
+      "feedback": "",
+      "gate_failures": 0,
+      "merged": "2026-12-31T08:40:40Z",
+      "revision": "REV-006",
+      "rework": 0,
+      "started": "2026-12-28T17:18:09Z",
+      "status": "merged",
+      "submitted": "2026-12-28T17:25:28Z",
+      "submitted_hash": "c7280ace434bea3e0075672eacc6c2629e2622b2d6c814688f7040fd56abd34f"
     }
   }
 }
