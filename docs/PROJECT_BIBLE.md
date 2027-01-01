@@ -191,15 +191,15 @@ No agent's claim is trusted: scripts re-run tests and re-hash files.
 <!-- STATE:BEGIN -->
 | Item | Value |
 |---|---|
-| Version / git | 0.5.0 / ada810d (ada810d), 7 uncommitted files |
-| Tests passing | 299 |
+| Version / git | 0.5.0 / fd8d5f2 (fd8d5f2), 6 uncommitted files |
+| Tests passing | 300 |
 | Largest python file | 247 lines (ui/dashboard.py); limit 249 |
 | Held-out test (file generated 2026-12-07T03:02:40.889930+00:00) | block 92.3% (n=26), FPR 0.0% (n=16), PII 100.0%, groundedness 85.0% |
 | Dev (tuned on, optimistic) | block 100.0%, FPR 6.7%, PII 100.0%, groundedness 90.0% |
-| Tasks | 37 total; by status {'merged': 6} |
+| Tasks | 37 total; by status {'merged': 7} |
 | Open issues (ISSUES_LOG) | 15 |
 
-*Generated 2026-12-31T08:40:43Z by `scripts/snapshot_state.py`. Do not edit by hand.*
+*Generated 2027-01-01T06:53:47Z by `scripts/snapshot_state.py`. Do not edit by hand.*
 <!-- STATE:END -->
 
 ### 9.1 What is verified vs not (hand-maintained by scribe; add dated lines, never delete)

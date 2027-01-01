@@ -52,3 +52,9 @@ Two kinds of entries:
 - Files: `.agent/reports/T-1.7.md` (+20/-0), `docs/ISSUES_LOG.md` (+5/-0), `docs/PROJECT_BIBLE.md` (+25/-0)
 - Gate: PASS (299 tests) | auditor PASS (model opencode/muse-ember-1.1-free); master PASS (model opencode/big-pickle); rework cycles: 0
 - Summary: - `docs/PROJECT_BIBLE.md`: appended decisions D-024..D-029 in section 4 (requirements split T-1.1/REV-001; Docker `DB_PATH` T-1.2/REV-002; strict xfail for E-41..E-44 and `perf_counter()` min-of-5 timing T-1.4/REV-003; blanked keys/temp DB in measurement subprocess T-1.5/REV-004; generated README results block T-1.6/REV-005), an M1 round row in section 5 (299 tests from `.agent/state.json`), chall
+
+### REV-007 | 2027-01-01T06:53:46Z | T-1.3 | Docker build and run smoke (AGENT-RUN)
+- Commit: `fd8d5f2`
+- Files: `.agent/reports/T-1.3.md` (+31/-0), `docs/evidence/T-1.3.md` (+39/-0)
+- Gate: PASS (300 tests) | auditor PASS (model opencode/deepseek-v4.1-flash-free); master PASS (model opencode/big-pickle); rework cycles: 1
+- Summary: Added `docs/evidence/T-1.3.md` with AGENT-RUN Docker build, run, health, memory, Playwright preset walkthrough, log scan and DB_PATH writability evidence for the `guardrailbench` image. No application code, tests or config were changed.
