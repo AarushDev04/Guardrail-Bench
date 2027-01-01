@@ -2,6 +2,8 @@
 Format: Keep a Changelog. Entries under [Unreleased] are added by `scripts/commit_task.py`; `scripts/milestone.py` cuts releases.
 
 ## [Unreleased]
+
+## [0.6.0] - 2027-01-01 (M1)
 - T-1.7: Bible updated for M1 (REV-006)
 - T-1.6: README with auto-generated results table (REV-005)
 - T-1.5: Resource/latency measurement tool (REV-004)
