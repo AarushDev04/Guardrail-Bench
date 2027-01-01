@@ -1,0 +1,7 @@
+{
+  "milestone": "M1",
+  "verdict": "PASS",
+  "notes": "M1 7/7 merged (REV-001..REV-007). Checklist satisfied except image-size target missed (reported honestly, E-45/open). No app code changed this session except AGENT-RUN evidence/docs; no tests weakened; no split touched. M2 not started.",
+  "evidence": "Full pytest: 300 passed, 4 xfailed (0:01:28). preflight READY (47 ledger entries, protected intact). M1 targeted: 62 passed, 4 xfailed. bench/measure_resources.py --n 200 --out TEMP (offline): p50 20.661ms<35, p95 39.634ms<65, RSS 156.78->158.97MB, meets_targets true. T-1.3 AGENT-RUN (REV-007 fd8d5f2): image 1.4GB/1403907950B MISS <1.2GB (E-45), idle 198.9MiB HIT <512MB, 276.8MiB after 20 clicks, host /_stcore/health 200 and in-container /health 200, DB_PATH writable by appuser, 0 error log lines, 7 screenshots %TEMP%. Auditor spot-check PASS for T-1.2/T-1.4/T-1.5 (T-1.4 defects confirmed). E-36/E-38/E-41 corrected AGENT-RUN.",
+  "ts": "2027-01-01T06:56:22Z"
+}
