@@ -8,7 +8,7 @@ Full context: `docs/PROJECT_BIBLE.md` (read §1, §4, §13 once; do not paste it
 1. **Work only from a task card.** `python scripts/task.py show <ID>`. No card, no work. Change ONLY files listed in the card's `owns`.
 2. **Never trust, verify.** A claim ("tests pass", "done") counts only if you saw the command output yourself. Paste real output tails in your report.
 3. **Read before you edit.** Never edit a file you have not read in this session. Never invent function names, imports or APIs: grep first.
-4. **No git writes.** Never run `git commit/add/checkout/reset/stash/push`. Only `scripts/commit_task.py` (master) commits.
+4. **No git writes.** Subagents must never run git writes (`commit`, `add`, `push`, `reset`, `checkout`, `stash`, `tag`, `merge`, `rebase`, `clean`, or any other repo/history-mutating git command) directly or indirectly: never run git writes through `python`, `python -c`, `subprocess`, `os.system`, scripts, aliases or any other wrapper. Only the master agent (via `scripts/commit_task.py` or under the Owner delegation below) commits.
 5. **Never weaken tests.** Do not delete, skip, loosen or rewrite existing tests to make them pass. If a test seems wrong, say so in your report and stop.
 6. **Never touch the harness:** `scripts/`, `.opencode/`, `AGENTS.md`, `opencode.json`, `.agent/tasks.json`, `.agent/status.json`, `config/`. They are protected and tamper-evident.
 7. **Never touch the held-out test split** (`split == "test"` rows in `data/*.jsonl`) and never look at failing TEST cases. Tuning uses `--split dev` only. Running `--split test` is allowed only when a task card says so.
